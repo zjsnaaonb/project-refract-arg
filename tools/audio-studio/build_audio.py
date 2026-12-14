@@ -226,17 +226,42 @@ def pink_noise(n: int, rng: np.random.Generator = RNG) -> np.ndarray:
     return pink / (std + 1e-9)
 
 
-def compress_speech(x: np.ndarray, sr: int, thresh_db: float = -22.0, ratio: float = 3.2) -> np.ndarray:
-    """Smooth speech optical-style leveling compressor so whispered phrases stay clear."""
-    win = max(1, int(sr * 0.025))
+def peaking_eq(x: np.ndarray, sr: int, freq_hz: float, gain_db: float, q: float = 1.0) -> np.ndarray:
+    """RBJ peaking EQ filter for crisp vocal consonant intelligibility."""
+    amp = 10.0 ** (gain_db / 40.0)
+    w0 = 2.0 * np.pi * freq_hz / sr
+    cos_w0 = math.cos(w0)
+    alpha = math.sin(w0) / (2.0 * q)
+    b0 = 1.0 + alpha * amp
+    b1 = -2.0 * cos_w0
+    b2 = 1.0 - alpha * amp
+    a0 = 1.0 + alpha / amp
+    a1 = -2.0 * cos_w0
+    a2 = 1.0 - alpha / amp
+    b = np.array([b0 / a0, b1 / a0, b2 / a0], dtype=np.float64)
+    a = np.array([1.0, a1 / a0, a2 / a0], dtype=np.float64)
+    if x.ndim == 2:
+        return np.column_stack([signal.lfilter(b, a, x[:, c]) for c in range(x.shape[1])])
+    return signal.lfilter(b, a, x)
+
+
+def clarify_speech(x: np.ndarray, sr: int, presence_db: float = 3.2, demud_db: float = -2.4) -> np.ndarray:
+    """Gentle broadcast de-mud + upper-mid consonant presence lift so Mandarin stays crystal clear."""
+    y = peaking_eq(x, sr, 300.0, demud_db, q=0.9)
+    y = peaking_eq(y, sr, 2850.0, presence_db, q=0.95)
+    return y
+
+
+def compress_speech(x: np.ndarray, sr: int, thresh_db: float = -22.0, ratio: float = 3.0) -> np.ndarray:
+    """Smooth speech optical-style leveling compressor so softer phrases stay clear without fuzz."""
     rect = np.abs(x)
     env = signal.sosfilt(signal.butter(2, 18.0 / (0.5 * sr), btype="low", output="sos"), rect)
     env_db = 20.0 * np.log10(np.maximum(env, 1e-6))
     over = np.maximum(0.0, env_db - thresh_db)
     gain_db = -over * (1.0 - 1.0 / ratio)
     gain_lin = 10.0 ** (gain_db / 20.0)
-    makeup = 1.35
-    return np.tanh(x * gain_lin * makeup * 0.9)
+    makeup = 1.25
+    return np.tanh(x * gain_lin * makeup * 0.82)
 
 
 def make_seamless_loop(audio: np.ndarray, sr: int, crossfade_s: float = 2.6, trim_edge_s: float = 1.2) -> np.ndarray:
@@ -383,37 +408,39 @@ def fetch_tts_raw(client: genai.Client, spec: VoiceSpec, force_api: bool) -> Pat
 
 
 def fx_hydrophone_sw1114(voice: np.ndarray, sr: int, ir_wet: np.ndarray) -> np.ndarray:
-    v = trim_silence(voice, sr, thresh_db=-56.0, pad_s=0.35)
-    v = compress_speech(v, sr, thresh_db=-24.0, ratio=3.4)
-    # Hydrophone capsule bandwidth + subtle nasal resonance
-    v = butter_filter(v, sr, "band", (210.0, 2950.0), order=4)
-    v_stereo = np.column_stack([v, v * 0.98])
-    v_wet = convolve_ir(v_stereo, ir_wet, wet_mix=0.22)
+    v = trim_silence(voice, sr, thresh_db=-56.0, pad_s=0.30)
+    v = compress_speech(v, sr, thresh_db=-22.0, ratio=2.8)
+    v = clarify_speech(v, sr, presence_db=3.6, demud_db=-2.8)
+    # Field hydrophone capsule bandwidth — wide enough for razor-clear Mandarin consonants
+    v = butter_filter(v, sr, "band", (165.0, 4600.0), order=3)
+    v_stereo = np.column_stack([v, v * 0.99])
+    v_wet = convolve_ir(v_stereo, ir_wet, wet_mix=0.06)
     t = np.arange(len(v_wet)) / sr
-    # Faint 40.43 Hz submerged sonar carrier pulse & water pressure hush
+    # Subtle 40.43 Hz submerged sonar carrier & distant pressure hush kept well beneath speech
     sonar_env = 0.5 + 0.5 * np.sin(2.0 * np.pi * 0.35 * t)
-    sub_carrier = (np.sin(2.0 * np.pi * 40.43 * t) * 0.032 + np.sin(2.0 * np.pi * 121.3 * t) * 0.012 * sonar_env)
-    water_bed = butter_filter(pink_noise(len(v_wet)), sr, "band", (110.0, 950.0), order=2) * 0.035
-    bed = np.column_stack([sub_carrier + water_bed, sub_carrier - water_bed * 0.6])
-    mixed = v_wet * 1.15 + bed
-    return fade_edges(normalize_rms(mixed, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.04, 0.20)
+    sub_carrier = (np.sin(2.0 * np.pi * 40.43 * t) * 0.014 + np.sin(2.0 * np.pi * 121.3 * t) * 0.005 * sonar_env)
+    water_bed = butter_filter(pink_noise(len(v_wet)), sr, "band", (110.0, 820.0), order=2) * 0.014
+    bed = np.column_stack([sub_carrier + water_bed, sub_carrier - water_bed * 0.5])
+    mixed = v_wet * 1.25 + bed
+    return fade_edges(normalize_rms(mixed, target_dbfs=-15.0, peak_ceil_db=-1.2), sr, 0.03, 0.16)
 
 
 def fx_isolation_murmur(voice: np.ndarray, sr: int, ir_wet: np.ndarray) -> np.ndarray:
-    v = trim_silence(voice, sr, thresh_db=-58.0, pad_s=0.38)
-    v = compress_speech(v, sr, thresh_db=-26.0, ratio=3.8)
-    v = butter_filter(v, sr, "band", (130.0, 4600.0), order=3)
-    # Tiled clinical isolation chamber slight stereo reflection
-    v_stereo = np.column_stack([v, np.roll(v, int(sr * 0.004)) * 0.95])
-    v_wet = convolve_ir(v_stereo, ir_wet, wet_mix=0.16)
+    v = trim_silence(voice, sr, thresh_db=-56.0, pad_s=0.32)
+    v = compress_speech(v, sr, thresh_db=-23.0, ratio=3.0)
+    v = clarify_speech(v, sr, presence_db=3.4, demud_db=-2.5)
+    v = butter_filter(v, sr, "band", (120.0, 5600.0), order=3)
+    # Clean mono-centered isolation room mic with restrained tile reflection (no comb-filter delay)
+    v_stereo = np.column_stack([v, v * 0.98])
+    v_wet = convolve_ir(v_stereo, ir_wet, wet_mix=0.07)
     t = np.arange(len(v_wet)) / sr
     # Faint 1.8 Hz EEG baseline monitor tick + cold air
     eeg_phase = (t * 1.8) % 1.0
-    eeg_tick = np.where(eeg_phase < 0.025, np.sin(2.0 * np.pi * 1380.0 * eeg_phase) * np.exp(-eeg_phase / 0.006), 0.0)
-    air = butter_filter(pink_noise(len(v_wet)), sr, "low", 420.0, order=2) * 0.025
-    bed = np.column_stack([air + eeg_tick * 0.022, air + eeg_tick * 0.018])
-    mixed = v_wet * 1.15 + bed
-    return fade_edges(normalize_rms(mixed, target_dbfs=-16.5, peak_ceil_db=-1.5), sr, 0.05, 0.22)
+    eeg_tick = np.where(eeg_phase < 0.022, np.sin(2.0 * np.pi * 1380.0 * eeg_phase) * np.exp(-eeg_phase / 0.006), 0.0)
+    air = butter_filter(pink_noise(len(v_wet)), sr, "low", 380.0, order=2) * 0.012
+    bed = np.column_stack([air + eeg_tick * 0.012, air + eeg_tick * 0.010])
+    mixed = v_wet * 1.25 + bed
+    return fade_edges(normalize_rms(mixed, target_dbfs=-15.0, peak_ceil_db=-1.2), sr, 0.04, 0.18)
 
 
 def make_landline_intro_ring(sr: int) -> np.ndarray:
@@ -424,42 +451,43 @@ def make_landline_intro_ring(sr: int) -> np.ndarray:
         (np.sin(2.0 * np.pi * 450.0 * tr) + 0.35 * np.sin(2.0 * np.pi * 900.0 * tr))
         * (0.55 + 0.45 * np.sin(2.0 * np.pi * 25.0 * tr))
         * np.sin(np.pi * tr / 0.34)
-        * 0.24
+        * 0.20
     )
     n_click = int(sr * 0.045)
     tc = np.arange(n_click) / sr
     click = (
         butter_filter(RNG.standard_normal(n_click), sr, "band", (650.0, 3200.0), order=2)
         * np.exp(-tc / 0.009)
-        * 0.45
+        * 0.36
     )
     gap = np.zeros(int(sr * 0.14))
     return np.concatenate([ring, np.zeros(int(sr * 0.05)), click, gap])
 
 
 def fx_pstn_call(voice: np.ndarray, sr: int, _ir_wet: np.ndarray) -> np.ndarray:
-    v = trim_silence(voice, sr, thresh_db=-54.0, pad_s=0.35)
-    v = compress_speech(v, sr, thresh_db=-24.0, ratio=3.5)
-    # Classic narrow PSTN bandpass + mild carbon-mic tanh grit
-    v_phone = butter_filter(v, sr, "band", (330.0, 3150.0), order=4)
-    v_phone = np.tanh(v_phone * 1.9) * 0.62
+    v = trim_silence(voice, sr, thresh_db=-54.0, pad_s=0.30)
+    v = compress_speech(v, sr, thresh_db=-22.0, ratio=2.9)
+    v = clarify_speech(v, sr, presence_db=3.5, demud_db=-2.2)
+    # Authentic 2004 landline timbre while preserving clear consonants up to 3.7 kHz
+    v_phone = butter_filter(v, sr, "band", (270.0, 3700.0), order=3)
+    v_phone = np.tanh(v_phone * 1.25) * 0.82
 
     intro = make_landline_intro_ring(sr)
     n_hang = int(sr * 0.06)
     th = np.arange(n_hang) / sr
-    hang_click = butter_filter(RNG.standard_normal(n_hang), sr, "band", (500.0, 2600.0), order=2) * np.exp(-th / 0.01) * 0.38
-    core = np.concatenate([intro, v_phone, np.zeros(int(sr * 0.18)), hang_click])
+    hang_click = butter_filter(RNG.standard_normal(n_hang), sr, "band", (500.0, 2600.0), order=2) * np.exp(-th / 0.01) * 0.30
+    core = np.concatenate([intro, v_phone, np.zeros(int(sr * 0.16)), hang_click])
 
-    # Line crackle + faint distant tide behind carrier
+    # Restrained line hiss + light crackle + distant tide behind carrier
     n = len(core)
     t = np.arange(n) / sr
-    hiss = butter_filter(pink_noise(n), sr, "band", (340.0, 3000.0), order=2) * 0.022
-    crackle_imp = np.where(RNG.random(n) > 0.9986, RNG.standard_normal(n) * 0.12, 0.0)
+    hiss = butter_filter(pink_noise(n), sr, "band", (340.0, 3200.0), order=2) * 0.011
+    crackle_imp = np.where(RNG.random(n) > 0.9990, RNG.standard_normal(n) * 0.06, 0.0)
     crackle = butter_filter(crackle_imp, sr, "band", (600.0, 3200.0), order=2)
-    tide = butter_filter(pink_noise(n), sr, "low", 260.0, order=2) * (0.03 + 0.025 * np.sin(2.0 * np.pi * 0.18 * t))
+    tide = butter_filter(pink_noise(n), sr, "low", 240.0, order=2) * (0.015 + 0.012 * np.sin(2.0 * np.pi * 0.18 * t))
     mono = core + hiss + crackle + tide
     stereo = np.column_stack([mono, mono])
-    return fade_edges(normalize_rms(stereo, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.015, 0.08)
+    return fade_edges(normalize_rms(stereo, target_dbfs=-15.0, peak_ceil_db=-1.2), sr, 0.015, 0.08)
 
 
 def make_knuckle_tap(sr: int) -> np.ndarray:
@@ -472,134 +500,147 @@ def make_knuckle_tap(sr: int) -> np.ndarray:
     return normalize_peak(body * 0.7 + glass_ping + skin_thud, target_db=-3.0)
 
 
-def find_mid_pause_time(v: np.ndarray, sr: int) -> float:
-    """Locate widest silence gap near ~55-78% of voice length (after '有人敲了三下') for window knocks."""
+def find_mid_pause_time(v: np.ndarray, sr: int) -> tuple[float, float]:
+    """Locate widest silence gap near ~52-80% of voice length (after '有人敲了三下') for window knocks."""
     win = int(sr * 0.04)
     env = np.convolve(np.abs(v), np.ones(win) / win, mode="same")
-    quiet = env < 10.0 ** (-38.0 / 20.0)
+    quiet = env < 10.0 ** (-36.0 / 20.0)
     padded = np.concatenate(([False], quiet, [False]))
     starts = np.where(padded[1:] & ~padded[:-1])[0]
     ends = np.where(~padded[1:] & padded[:-1])[0]
-    best_t = len(v) * 0.72 / sr
+    best_t = len(v) * 0.68 / sr
+    best_dur = 0.0
     best_score = -1.0
     for s, e in zip(starts, ends):
         mid = 0.5 * (s + e) / len(v)
         dur = (e - s) / sr
-        if 0.55 <= mid <= 0.82 and dur >= 0.35:
-            score = dur * (1.0 - abs(mid - 0.72))
+        if 0.50 <= mid <= 0.82 and dur >= 0.22:
+            score = dur * (1.0 - abs(mid - 0.68))
             if score > best_score:
                 best_score = score
-                best_t = (s / sr) + 0.14
-    return best_t
+                best_dur = dur
+                best_t = (s / sr) + 0.12
+    return best_t, best_dur
 
 
 def fx_voice_memo_lchen(voice: np.ndarray, sr: int, ir_wet: np.ndarray) -> np.ndarray:
-    v = trim_silence(voice, sr, thresh_db=-56.0, pad_s=0.35)
-    v = compress_speech(v, sr, thresh_db=-23.0, ratio=3.2)
-    v = butter_filter(v, sr, "band", (140.0, 5600.0), order=3)
+    v = trim_silence(voice, sr, thresh_db=-56.0, pad_s=0.30)
+    v = compress_speech(v, sr, thresh_db=-22.0, ratio=2.8)
+    v = clarify_speech(v, sr, presence_db=2.8, demud_db=-2.0)
+    v = butter_filter(v, sr, "band", (110.0, 7200.0), order=3)
 
-    # Subtle room reflection + 12th-floor midnight rain on glass
+    # Ensure enough clean room in the mid pause so the 3 glass knocks never step on speech
+    tap_start_s, gap_dur = find_mid_pause_time(v, sr)
+    if gap_dur < 0.85:
+        split_idx = int(tap_start_s * sr)
+        extra_silence = np.zeros(int(sr * (0.95 - gap_dur)), dtype=v.dtype)
+        v = np.concatenate([v[:split_idx], extra_silence, v[split_idx:]])
+
+    # Subtle room air + 12th-floor midnight rain on glass
     v_stereo = np.column_stack([v, v * 0.99])
-    v_wet = convolve_ir(v_stereo, ir_wet, wet_mix=0.11)
+    v_wet = convolve_ir(v_stereo, ir_wet, wet_mix=0.04)
 
     n = len(v_wet)
-    rain_bed = butter_filter(pink_noise(n), sr, "band", (450.0, 4200.0), order=2) * 0.018
+    rain_bed = butter_filter(pink_noise(n), sr, "band", (450.0, 4200.0), order=2) * 0.011
     rain_drops = butter_filter(
-        np.where(RNG.random(n) > 0.997, RNG.standard_normal(n) * 0.08, 0.0),
+        np.where(RNG.random(n) > 0.9975, RNG.standard_normal(n) * 0.055, 0.0),
         sr,
         "band",
         (900.0, 3800.0),
         order=2,
     )
     taps_layer = np.zeros(n, dtype=np.float64)
-    tap_start_s = find_mid_pause_time(v, sr)
     tap_wave = make_knuckle_tap(sr)
-    for k, dt in enumerate((0.0, 0.25, 0.51)):
+    for k, dt in enumerate((0.0, 0.26, 0.53)):
         pos = int((tap_start_s + dt) * sr)
         end = min(n, pos + len(tap_wave))
         if pos >= 0 and end > pos:
-            gain = 0.44 + k * 0.04
+            gain = 0.42 + k * 0.04
             taps_layer[pos:end] += tap_wave[: end - pos] * gain
 
-    mixed = v_wet * 1.12 + np.column_stack([rain_bed + rain_drops + taps_layer * 0.72, rain_bed - rain_drops * 0.5 + taps_layer * 1.08])
-    return fade_edges(normalize_rms(mixed, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.04, 0.20)
+    mixed = v_wet * 1.22 + np.column_stack([rain_bed + rain_drops + taps_layer * 0.72, rain_bed - rain_drops * 0.5 + taps_layer * 1.05])
+    return fade_edges(normalize_rms(mixed, target_dbfs=-15.0, peak_ceil_db=-1.2), sr, 0.03, 0.16)
 
 
 def fx_archive_scanner_gamma(voice: np.ndarray, sr: int, ir_wet: np.ndarray) -> np.ndarray:
-    """2012 county archive room late-night recorder + subtle flatbed scanner stepper hum."""
-    v = trim_silence(voice, sr, thresh_db=-56.0, pad_s=0.35)
-    v = compress_speech(v, sr, thresh_db=-24.0, ratio=3.2)
-    v = butter_filter(v, sr, "band", (170.0, 4800.0), order=3)
-    v_st = convolve_ir(np.column_stack([v, v * 0.98]), ir_wet, wet_mix=0.20)
+    """2012 county archive room late-night recorder + subtle flatbed scanner hum."""
+    v = trim_silence(voice, sr, thresh_db=-56.0, pad_s=0.30)
+    v = compress_speech(v, sr, thresh_db=-22.0, ratio=2.8)
+    v = clarify_speech(v, sr, presence_db=3.2, demud_db=-2.4)
+    v = butter_filter(v, sr, "band", (120.0, 6400.0), order=3)
+    v_st = convolve_ir(np.column_stack([v, v * 0.99]), ir_wet, wet_mix=0.06)
     n = len(v_st)
     t = np.arange(n) / sr
-    # Quiet flatbed scanner carriage motor whine + cool archive air
+    # Quiet flatbed scanner carriage motor hum + cool archive air
     motor = (
-        np.sin(2.0 * np.pi * 112.0 * t) * 0.018
-        + np.sin(2.0 * np.pi * 336.0 * t) * 0.008 * (0.5 + 0.5 * np.sin(2.0 * np.pi * 0.45 * t))
+        np.sin(2.0 * np.pi * 112.0 * t) * 0.008
+        + np.sin(2.0 * np.pi * 336.0 * t) * 0.004 * (0.5 + 0.5 * np.sin(2.0 * np.pi * 0.45 * t))
     )
-    air = butter_filter(pink_noise(n), sr, "band", (140.0, 1400.0), order=2) * 0.02
-    mixed = v_st * 1.12 + np.column_stack([motor + air, motor * 0.9 + air * 0.95])
-    return fade_edges(normalize_rms(mixed, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.04, 0.20)
+    air = butter_filter(pink_noise(n), sr, "band", (140.0, 1400.0), order=2) * 0.010
+    mixed = v_st * 1.22 + np.column_stack([motor + air, motor * 0.9 + air * 0.95])
+    return fade_edges(normalize_rms(mixed, target_dbfs=-15.0, peak_ceil_db=-1.2), sr, 0.03, 0.16)
 
 
 def fx_blog_mic_delta(voice: np.ndarray, sr: int, ir_wet: np.ndarray) -> np.ndarray:
-    """2009 desktop electret microphone voice blog recording + rain on apartment window."""
-    v = trim_silence(voice, sr, thresh_db=-56.0, pad_s=0.35)
-    v = compress_speech(v, sr, thresh_db=-24.0, ratio=3.4)
-    v = butter_filter(v, sr, "band", (180.0, 5200.0), order=3)
-    v_st = convolve_ir(np.column_stack([v, v * 0.97]), ir_wet, wet_mix=0.12)
+    """2009 desktop electret microphone voice blog recording + soft room air."""
+    v = trim_silence(voice, sr, thresh_db=-56.0, pad_s=0.30)
+    v = compress_speech(v, sr, thresh_db=-22.0, ratio=2.9)
+    v = clarify_speech(v, sr, presence_db=3.0, demud_db=-2.2)
+    v = butter_filter(v, sr, "band", (125.0, 6800.0), order=3)
+    v_st = convolve_ir(np.column_stack([v, v * 0.98]), ir_wet, wet_mix=0.04)
     n = len(v_st)
     t = np.arange(n) / sr
-    pc_fan = np.sin(2.0 * np.pi * 100.0 * t) * 0.014 + butter_filter(pink_noise(n), sr, "band", (220.0, 2600.0), order=2) * 0.022
-    mixed = v_st * 1.14 + np.column_stack([pc_fan, pc_fan * 0.95])
-    return fade_edges(normalize_rms(mixed, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.03, 0.18)
+    pc_fan = np.sin(2.0 * np.pi * 100.0 * t) * 0.007 + butter_filter(pink_noise(n), sr, "band", (220.0, 2400.0), order=2) * 0.010
+    mixed = v_st * 1.22 + np.column_stack([pc_fan, pc_fan * 0.95])
+    return fade_edges(normalize_rms(mixed, target_dbfs=-15.0, peak_ceil_db=-1.2), sr, 0.03, 0.15)
 
 
 def fx_ebs_broadcast_epsilon(voice: np.ndarray, sr: int, ir_wet: np.ndarray) -> np.ndarray:
-    """1999 analog cable TV emergency broadcast: 1kHz dual attention beep + VHF FM static & tape flutter."""
-    v = trim_silence(voice, sr, thresh_db=-54.0, pad_s=0.35)
-    v = compress_speech(v, sr, thresh_db=-24.0, ratio=3.6)
-    v_rf = butter_filter(v, sr, "band", (290.0, 3400.0), order=4)
-    v_rf = np.tanh(v_rf * 1.75) * 0.68
+    """1999 analog cable TV emergency broadcast: 1kHz dual attention beep + clean VHF FM voice."""
+    v = trim_silence(voice, sr, thresh_db=-54.0, pad_s=0.30)
+    v = compress_speech(v, sr, thresh_db=-22.0, ratio=3.1)
+    v = clarify_speech(v, sr, presence_db=3.6, demud_db=-2.6)
+    v_rf = butter_filter(v, sr, "band", (210.0, 4600.0), order=3)
+    v_rf = np.tanh(v_rf * 1.22) * 0.84
 
-    # 1999 EBS 1000Hz + 853Hz brief broadcast attention alert intro
-    n_beep = int(sr * 0.42)
+    # 1999 EBS 960Hz + 853Hz brief broadcast attention alert intro/outro
+    n_beep = int(sr * 0.38)
     tb = np.arange(n_beep) / sr
-    beep = (np.sin(2.0 * np.pi * 960.0 * tb) * 0.16 + np.sin(2.0 * np.pi * 853.0 * tb) * 0.14) * np.sin(np.pi * tb / 0.42)
-    core = np.concatenate([beep, np.zeros(int(sr * 0.18)), v_rf, np.zeros(int(sr * 0.16)), beep * 0.7])
+    beep = (np.sin(2.0 * np.pi * 960.0 * tb) * 0.14 + np.sin(2.0 * np.pi * 853.0 * tb) * 0.12) * np.sin(np.pi * tb / 0.38)
+    core = np.concatenate([beep, np.zeros(int(sr * 0.18)), v_rf, np.zeros(int(sr * 0.16)), beep * 0.65])
     n = len(core)
     t = np.arange(n) / sr
-    hiss = butter_filter(pink_noise(n), sr, "band", (380.0, 4600.0), order=2) * 0.032
-    carrier = np.sin(2.0 * np.pi * 50.0 * t) * 0.022 + np.sin(2.0 * np.pi * 40.43 * t) * 0.026
+    hiss = butter_filter(pink_noise(n), sr, "band", (380.0, 4400.0), order=2) * 0.013
+    carrier = np.sin(2.0 * np.pi * 50.0 * t) * 0.009 + np.sin(2.0 * np.pi * 40.43 * t) * 0.011
     mono = core + hiss + carrier
-    stereo = convolve_ir(np.column_stack([mono, mono * 0.96]), ir_wet, wet_mix=0.14)
-    return fade_edges(normalize_rms(stereo, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.02, 0.12)
+    stereo = convolve_ir(np.column_stack([mono, mono * 0.98]), ir_wet, wet_mix=0.04)
+    return fade_edges(normalize_rms(stereo, target_dbfs=-15.0, peak_ceil_db=-1.2), sr, 0.02, 0.10)
 
 
 def fx_tdk_cassette_zeta(voice: np.ndarray, sr: int, _ir_wet: np.ndarray) -> np.ndarray:
-    """2004 TDK Type-I cassette tape deck playback: mechanical play click + ferric tape hiss + subtle wow."""
-    v = trim_silence(voice, sr, thresh_db=-54.0, pad_s=0.35)
-    v = compress_speech(v, sr, thresh_db=-24.0, ratio=3.3)
-    v_tape = butter_filter(v, sr, "band", (160.0, 4400.0), order=3)
-    v_tape = np.tanh(v_tape * 1.35) * 0.78
+    """2004 TDK Type-I cassette tape deck playback: mechanical play click + clean ferric tape tone."""
+    v = trim_silence(voice, sr, thresh_db=-54.0, pad_s=0.30)
+    v = compress_speech(v, sr, thresh_db=-22.0, ratio=2.9)
+    v = clarify_speech(v, sr, presence_db=3.0, demud_db=-2.2)
+    v_tape = butter_filter(v, sr, "band", (130.0, 5800.0), order=3)
+    v_tape = np.tanh(v_tape * 1.18) * 0.86
 
     n_click = int(sr * 0.075)
     tc = np.arange(n_click) / sr
     play_click = (
         butter_filter(RNG.standard_normal(n_click), sr, "band", (320.0, 3200.0), order=2)
         * np.exp(-tc / 0.012)
-        * 0.55
+        * 0.45
     )
-    core = np.concatenate([play_click, np.zeros(int(sr * 0.22)), v_tape, np.zeros(int(sr * 0.16)), play_click * 0.7])
+    core = np.concatenate([play_click, np.zeros(int(sr * 0.20)), v_tape, np.zeros(int(sr * 0.16)), play_click * 0.65])
     n = len(core)
     t = np.arange(n) / sr
-    tape_hiss = butter_filter(pink_noise(n), sr, "band", (800.0, 6200.0), order=2) * 0.036
-    motor_hum = np.sin(2.0 * np.pi * 60.0 * t) * 0.015
-    surf = butter_filter(pink_noise(n), sr, "low", 240.0, order=2) * (0.022 + 0.018 * np.sin(2.0 * np.pi * 0.16 * t))
+    tape_hiss = butter_filter(pink_noise(n), sr, "band", (900.0, 6000.0), order=2) * 0.014
+    motor_hum = np.sin(2.0 * np.pi * 60.0 * t) * 0.008
+    surf = butter_filter(pink_noise(n), sr, "low", 240.0, order=2) * (0.011 + 0.008 * np.sin(2.0 * np.pi * 0.16 * t))
     mono = core + tape_hiss + motor_hum + surf
-    stereo = np.column_stack([mono, mono * 0.98])
-    return fade_edges(normalize_rms(stereo, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.015, 0.12)
+    stereo = np.column_stack([mono, mono * 0.99])
+    return fade_edges(normalize_rms(stereo, target_dbfs=-15.0, peak_ceil_db=-1.2), sr, 0.015, 0.10)
 
 
 VOICE_SPECS = [
@@ -608,14 +649,17 @@ VOICE_SPECS = [
         out_path=BETA_AUDIO / "voice-sw1114-404317.mp3",
         voice="Kore",
         style=(
-            "Hushed, tense, urgent young Mandarin Chinese female acoustic engineer speaking quietly "
-            "into an underwater hydrophone recorder, slow deliberate pacing, cold dread, slight pauses"
+            "Urgent, serious, composed young Mandarin Chinese female acoustic engineer speaking "
+            "clearly and distinctly in a full natural voice into a close field recorder, "
+            "crisp Mandarin pronunciation, tense deliberate pacing, NOT whispering or breathy"
         ),
         text=(
             "如果你能锁定四十点四三一七兆赫，说明总值班室也开始倒映白汐的另一侧了。"
-            "我是沈微，工号 SW 1114。B3 0412 里的林砚不是普通受试者……"
-            "沉井底下的水，是九六年沉水村老水库的库底水。观测站建在潮音街四十四号正下方……"
-            "三点十七分之前，千万别放行开门。"
+            "我是声学工程师沈微，工号 S W 一一一四。"
+            "B 三、零四一二里的林砚根本不是普通失眠受试者，"
+            "我把沉井底下拾到的水体送去化验，成分和一九九六年沉水村水库淤泥完全一致，而不是外面这片海。"
+            "他在深度睡眠里反复背诵一套二零零四年旧论坛 IP，二一八点七十四，点四十四，点一四，与墙里的潮水声。"
+            "观测站建在潮音街四十四号的正下方，一旦在三点十七分放行开门，外面的水就会倒灌进现实那条街。"
         ),
         post_fx=fx_hydrophone_sw1114,
     ),
@@ -624,10 +668,11 @@ VOICE_SPECS = [
         out_path=BETA_AUDIO / "voice-subj0412-murmur.mp3",
         voice="Charon",
         style=(
-            "Exhausted, hollow, hypnotic sleep-talking Mandarin Chinese male whisper, "
-            "trembling low voice, eerie slow pauses between phrases, haunted"
+            "Exhausted, hollow, haunted Mandarin Chinese male sleep-talking in a clear low voice, "
+            "slow deliberate pauses between phrases, every word clearly articulated and fully audible, "
+            "eerie hypnotic stillness, NOT breathy whisper"
         ),
-        text="……潮音街四十四号……不要回音……墙里的水涨上来了……窗外不是海……三点十七分，表停了……不要开灯……",
+        text="潮音街四十四号……不要回音……墙里的水涨上来了……窗外不是海……三点十七分，表停了……不要开灯。",
         post_fx=fx_isolation_murmur,
     ),
     VoiceSpec(
@@ -635,10 +680,11 @@ VOICE_SPECS = [
         out_path=ALPHA_AUDIO / "voice-call-0590.mp3",
         voice="Orus",
         style=(
-            "Flat, haunting, detached slow Mandarin Chinese male voice speaking coldly "
-            "over an empty midnight landline telephone, unsettling stillness"
+            "Calm, cold, detached slow Mandarin Chinese male voice speaking clearly and distinctly "
+            "over an empty midnight landline telephone, crisp articulation of every digit and word, "
+            "unsettling stillness"
         ),
-        text="……零五九零，四零四零三一七……潮音街四十四号……B3 0412……墙里有潮水声……三点十七分，别回帖，别开灯……",
+        text="零五九零，四零四零三一七……潮音街四十四号……B 三，零四一二……墙里有潮水声……三点十七分，别回帖，别开灯。",
         post_fx=fx_pstn_call,
     ),
     VoiceSpec(
@@ -646,13 +692,14 @@ VOICE_SPECS = [
         out_path=HUB_AUDIO / "voice-log04-lchen.mp3",
         voice="Puck",
         style=(
-            "Nervous, hushed young Mandarin Chinese man whispering an urgent late-night voice memo "
-            "on his phone in a quiet dark room, fearful breathy pauses"
+            "Tense, anxious young Mandarin Chinese man speaking clearly in a low, steady, urgent voice "
+            "into his phone microphone late at night, crisp Mandarin articulation, uneasy pause in the middle, "
+            "NOT whispering or overly breathy"
         ),
         text=(
-            "我把光猫网线拔了……可路由器灯还在按固定频率闪。"
-            "十二楼，窗外在下雨……刚才玻璃外面，有人敲了三下。"
-            "如果你看到这里，别轻易把四条路由全部接通……"
+            "我把光猫网线拔了，可路由器灯还在按固定频率闪。"
+            "十二楼，窗外在下雨。刚才玻璃外面，有人敲了三下。……"
+            "如果你看到这里，别轻易把四条路由全部接通。"
         ),
         post_fx=fx_voice_memo_lchen,
     ),
@@ -661,13 +708,15 @@ VOICE_SPECS = [
         out_path=GAMMA_AUDIO / "voice-gamma-shenwei.mp3",
         voice="Kore",
         style=(
-            "Hushed, uneasy young Mandarin Chinese female archivist recording a secret midnight memo "
-            "inside a silent county archive office, deliberate cadence, quiet dread"
+            "Serious, uneasy young Mandarin Chinese female archivist recording a secret midnight voice memo "
+            "in a quiet archive office, clear full natural voice, crisp Mandarin pronunciation, "
+            "measured urgent cadence, NOT whispering or breathy"
         ),
         text=(
             "二零一二年六月十九日凌晨三点十七分，地方志办档案室。"
-            "扫描仪明明断电了，刚才自己吐出第八遍招潮志……"
+            "扫描仪明明断电了，刚才自己吐出第八遍招潮志。"
             "第七房那一栏被朱砂划掉的名字下面，压着林砚的签印。"
+            "我把 B X 一九九六零七原件藏进了封存索引，工号 S W 一一一四。"
             "后来调卷的人听好：千万别连查七房三遍，把库区舆图的水位退到三点十七分，照碑阴那四个字封灯。"
         ),
         post_fx=fx_archive_scanner_gamma,
@@ -677,14 +726,16 @@ VOICE_SPECS = [
         out_path=DELTA_AUDIO / "voice-delta-shenwei.mp3",
         voice="Kore",
         style=(
-            "Intimate, slightly breathless young Mandarin Chinese female blogger speaking softly "
-            "late at night into a desktop microphone, melancholic yet urgent warning"
+            "Clear, sincere, urgent young Mandarin Chinese female blogger speaking naturally and distinctly "
+            "into a close desktop microphone late at night, full clear voice, crisp bilingual pronunciation "
+            "of English technical terms and numbers, melancholic yet urgent, NOT whispering or breathy"
         ),
         text=(
             "二零零九年十一月十四日，凌晨三点十七分，晚安白汐最后一次语音更新。"
-            "域名明天就要过期了，但我把草稿路径留在了缓存夹缝里。"
-            "如果那个四零四自动客服开始报你的屏幕分辨率，千万别点接替会话……"
-            "查清楚回环地址和归档编号，再用灯塔口令把自己重定向出来。"
+            "域名明天就要过期了，但我把四零四页面和斜杠 draft 斜杠零三一七留在了缓存夹缝里。"
+            "听见这段录音的人，如果右下角那个自动客服开始报你的屏幕分辨率，千万别点接替会话。"
+            "先查 Cookie 里的 ARCHIVE UNIT 零零，把一二七点零点零点一和零五九零四零四零三一七甩到它脸上，"
+            "再用 LIGHTHOUSE 零三一七把自己重定向出来。"
         ),
         post_fx=fx_blog_mic_delta,
     ),
@@ -693,14 +744,15 @@ VOICE_SPECS = [
         out_path=EPSILON_AUDIO / "voice-epsilon-broadcast.mp3",
         voice="Charon",
         style=(
-            "Grave, formal yet strained 1999 Mandarin Chinese emergency radio announcer speaking "
-            "slowly through an analog broadcast console during a midnight fog crisis"
+            "Grave, formal, authoritative 1999 Mandarin Chinese emergency radio announcer speaking "
+            "with crystal-clear broadcast diction and crisp enunciation during a midnight fog crisis, "
+            "steady commanding voice"
         ),
         text=(
             "白汐市应急广播插播，现在时间一九九九年十一月十四日凌晨三点十七分。"
             "四十点四三一七兆赫非标载波已接入同轴干线。"
-            "请潮音街四十四号附近居民立即关闭电视机，不要直视测试卡中心，不要回应敲门声……"
-            "播控室如有人值守，请立即执行反相静默覆写。"
+            "请潮音街四十四号附近居民立即关闭电视机，不要直视测试卡中心，不要回应敲门声。"
+            "播控室如有人值守，请立即输入 E B S，零三一七，OFF，执行反相静默。"
         ),
         post_fx=fx_ebs_broadcast_epsilon,
     ),
@@ -709,14 +761,15 @@ VOICE_SPECS = [
         out_path=ZETA_AUDIO / "voice-zeta-cassette.mp3",
         voice="Kore",
         style=(
-            "Urgent, slightly muffled young Mandarin Chinese female voice recorded on an old cassette tape, "
-            "steady warning tone with subtle tension"
+            "Urgent, steady, clear young Mandarin Chinese female voice recorded on an analog cassette tape, "
+            "full natural voice, crisp clear Mandarin and code pronunciation, genuine tension, NOT whispering"
         ),
         text=(
-            "这里是沈微，工号 SW 1114。如果你在二手网站听见这盘磁带，"
-            "说明装在 B3 0412 号箱里的遗物还是流出来了。"
-            "千万别拍下它们，那块停在三点十七分的表会沿着物流单自己找新买家。"
-            "去查退货运单，把仓储封条核销码提交到托管封存处，原箱退回老灯塔库房。"
+            "这里是沈微，工号 S W 一一一四。如果你在二手网站或者旧货仓库听见这盘 T D K 磁带，"
+            "说明装在 B 三零四一二号箱里的遗物还是流出来了。"
+            "千万别拍下它们，也别以为举报下架就能清掉。"
+            "那块停在三点十七分的表会沿着物流单自己找新买家。"
+            "去查运单号 C G 零五九零四零四三一七，把仓库封条核销码 SEAL 四四零三一七提交到托管封存处，原箱退回老灯塔库房。"
         ),
         post_fx=fx_tdk_cassette_zeta,
     ),

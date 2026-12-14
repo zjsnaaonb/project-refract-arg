@@ -397,7 +397,7 @@ export const App: React.FC = () => {
                             </>
                           ) : (
                             <>
-                              <Play size={13} /> 试听前 15 秒
+                              <Play size={13} /> 播放磁带录音
                             </>
                           )}
                         </button>

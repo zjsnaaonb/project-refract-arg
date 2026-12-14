@@ -360,7 +360,7 @@ export const FORUM_THREADS: ForumThread[] = [
         audioClip: {
           file: 'voice-call-0590.mp3',
           label: '0590-4040317 半夜来电录音留样（WAV 转录）',
-          duration: '00:26',
+          duration: '00:27',
         },
       },
       {
@@ -420,7 +420,7 @@ export const FORUM_THREADS: ForumThread[] = [
         audioClip: {
           file: 'voice-call-0590.mp3',
           label: '白汐电信三号机架载波截获音频',
-          duration: '00:26',
+          duration: '00:27',
         },
         deletedRecovery: {
           cacheId: 'floor-40425-3',

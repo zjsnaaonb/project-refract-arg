@@ -187,7 +187,7 @@ export class ArchiveAudioEngine {
       this.staticGain = staticGain;
 
       const voiceGain = ctx.createGain();
-      voiceGain.gain.value = 0.94;
+      voiceGain.gain.value = 1.0;
       voiceGain.connect(masterGain);
       this.voiceGain = voiceGain;
 
@@ -324,7 +324,7 @@ export class ArchiveAudioEngine {
       targetAmb *= 0.55;
     }
     if (this.playingVoiceFile !== null) {
-      targetAmb *= 0.28;
+      targetAmb *= 0.14;
     }
     this.ambGain.gain.setTargetAtTime(targetAmb, now, 0.25);
 
@@ -343,7 +343,7 @@ export class ArchiveAudioEngine {
       return;
     }
     const clamped = Math.min(1, Math.max(0, this.staticClarity));
-    const scale = this.reducedIntensity ? 0.45 : 1;
+    const scale = (this.reducedIntensity ? 0.45 : 1) * (this.playingVoiceFile !== null ? 0.2 : 1);
     // As frequency locks near 40.4317 MHz (clarity -> 1), broadband hiss recedes into crisp focus
     const gainVal = (0.14 - 0.125 * clamped) * scale;
     const centerHz = 820 + clamped * 520;
@@ -486,7 +486,7 @@ export class ArchiveAudioEngine {
     const now = ctx.currentTime;
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
-    const scale = this.reducedIntensity ? 0.45 : 1;
+    const scale = (this.reducedIntensity ? 0.45 : 1) * (this.playingVoiceFile !== null ? 0.2 : 1);
 
     osc.type = kind === 'anomaly' ? 'triangle' : 'sine';
     const fStart = kind === 'click' ? 680 : kind === 'salvage' ? 392 : kind === 'error' ? 160 : 96;

@@ -551,7 +551,7 @@ export const App: React.FC = () => {
                             : 'B3-0412 梦呓截获录音'}
                         </span>
                       </button>
-                      <span className="clinical-audio-dur">00:23</span>
+                      <span className="clinical-audio-dur">00:24</span>
                     </div>
                   )}
                 </div>

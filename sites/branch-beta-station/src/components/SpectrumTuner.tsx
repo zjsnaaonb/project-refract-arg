@@ -219,7 +219,7 @@ export const SpectrumTuner: React.FC<SpectrumTunerProps> = ({
                     : '播放 SW-1114 水下原始录音'}
                 </span>
               </button>
-              <span className="clinical-audio-dur">40.4317 MHz · 00:35</span>
+              <span className="clinical-audio-dur">40.4317 MHz · 00:43</span>
             </div>
           )}
           {activeTranscript.lines.map((line, i) => (

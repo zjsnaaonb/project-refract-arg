@@ -10,6 +10,9 @@ export interface KeeperLogEntry {
   paragraphs: string[];
 }
 
+export const LOG04_VOICE_TRANSCRIPT =
+  '「我把光猫网线拔了，可路由器灯还在按固定频率闪。十二楼，窗外在下雨。刚才玻璃外面，有人敲了三下……如果你看到这里，别轻易把四条路由全部接通。」';
+
 export const KEEPER_LOGS: KeeperLogEntry[] = [
   {
     id: 'log-01',

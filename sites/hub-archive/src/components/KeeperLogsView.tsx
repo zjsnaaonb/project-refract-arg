@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Play, Square } from 'lucide-react';
 import type { WorldStage } from '@refract/protocol';
-import { KEEPER_LOGS } from '../data/logs.ts';
+import { KEEPER_LOGS, LOG04_VOICE_TRANSCRIPT } from '../data/logs.ts';
 import { EVIDENCE_PHOTOS } from '../data/snapshots.ts';
 import { ArchivalArtwork } from './ArchivalArtwork.tsx';
 import { LightboxModal } from './LightboxModal.tsx';
@@ -19,6 +19,7 @@ export const KeeperLogsView: React.FC<KeeperLogsViewProps> = ({
 }) => {
   const [showArtModal, setShowArtModal] = useState(false);
   const [showGuide, setShowGuide] = useState(false);
+  const [heardMemo, setHeardMemo] = useState(false);
 
   const visibleLogs = KEEPER_LOGS.filter((log) => stage >= log.minStage);
   const heroLog = visibleLogs.find((l) => l.id === 'log-04');
@@ -88,7 +89,10 @@ export const KeeperLogsView: React.FC<KeeperLogsViewProps> = ({
                 <button
                   type="button"
                   className="voice-memo-play-btn"
-                  onClick={() => onToggleVoice('voice-log04-lchen.mp3')}
+                  onClick={() => {
+                    setHeardMemo(true);
+                    onToggleVoice('voice-log04-lchen.mp3');
+                  }}
                 >
                   {playingVoice === 'voice-log04-lchen.mp3' ? (
                     <Square size={12} fill="currentColor" />
@@ -99,8 +103,11 @@ export const KeeperLogsView: React.FC<KeeperLogsViewProps> = ({
                     {playingVoice === 'voice-log04-lchen.mp3' ? '停止语音备忘' : '播放语音备忘'}
                   </span>
                 </button>
-                <span className="voice-memo-meta">03:17:04 · 00:20</span>
+                <span className="voice-memo-meta">03:17:04 · 00:19</span>
               </div>
+              {(heardMemo || playingVoice === 'voice-log04-lchen.mp3') && (
+                <p className="voice-memo-transcript">{LOG04_VOICE_TRANSCRIPT}</p>
+              )}
             </div>
           </article>
         )}
