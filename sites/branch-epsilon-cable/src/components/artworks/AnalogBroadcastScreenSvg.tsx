@@ -2,6 +2,7 @@ import React, { useId, useMemo } from 'react';
 import type { CableChannelId } from '../../state/epsilonState.ts';
 import tunerClearImg from '../../assets/artworks/epsilon-tuner-clear.webp';
 import tunerFigureImg from '../../assets/artworks/epsilon-tuner-figure.webp';
+import ch04RadarImg from '../../assets/artworks/epsilon-ch04-radar.webp';
 
 interface Props {
   channel: CableChannelId;
@@ -145,18 +146,16 @@ export const AnalogBroadcastScreenSvg: React.FC<Props> = ({
             白汐港务气象与海洋潮汐实况 (CH-04)
           </text>
 
-          {/* Left stylized 1999 coastal radar & fog graphic */}
+          {/* Left 1999 coastal radar & fog graphic */}
           <rect x="34" y="102" width="330" height="314" fill="#0b2454" stroke="#78a6e8" strokeWidth="1.2" />
-          <path d="M 48 210 Q 130 175 190 220 T 350 205 L 350 388 L 48 388 Z" fill="#17498c" />
-          <path d="M 48 270 Q 145 250 235 280 T 350 264" fill="none" stroke="#a6d2ff" strokeWidth="2" strokeDasharray="6 4" />
-          <circle cx="242" cy="248" r="62" fill="#e84040" fillOpacity="0.22" stroke="#ff7a7a" strokeWidth="1.5" strokeDasharray="4 3" />
-          <circle cx="242" cy="248" r="7" fill="#ffeb3b" />
-          <text x="242" y="232" textAnchor="middle" fill="#fff59d" fontSize="14" fontWeight="700" fontFamily="Noto Sans SC, sans-serif">
-            七号防波堤
-          </text>
-          <text x="198" y="404" textAnchor="middle" fill="#b7d4ff" fontSize="13" fontFamily="Geist Mono, monospace">
-            VISIBILITY: &lt; 15m // FOG RED
-          </text>
+          <image
+            href={ch04RadarImg}
+            x="35"
+            y="103"
+            width="328"
+            height="312"
+            preserveAspectRatio="xMidYMid slice"
+          />
 
           {/* Right tabular 1999 weather data */}
           <rect x="382" y="102" width="384" height="314" fill="#0d2a61" stroke="#78a6e8" strokeWidth="1.2" />

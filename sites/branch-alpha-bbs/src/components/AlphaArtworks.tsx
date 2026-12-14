@@ -1,5 +1,6 @@
 import React, { useId } from 'react';
 import type { ExhibitId } from '../data/forumData.ts';
+import hotlineCrestImg from '../assets/artworks/crest-alpha-hotline.webp';
 import ferryNoticeImg from '../assets/artworks/alpha-ferry-notice.webp';
 import breakwaterSketchImg from '../assets/artworks/alpha-breakwater-sketch.webp';
 import avatarLaolinImg from '../assets/artworks/alpha-avatar-laolin.webp';
@@ -12,7 +13,6 @@ import avatarCitizenImg from '../assets/artworks/alpha-avatar-citizen.webp';
  * Compact civic portal crest for 《白汐热线 · 临港社区网》.
  */
 export const HotlineCrest: React.FC<{ size?: number }> = ({ size = 44 }) => {
-  const uid = useId().replace(/:/g, '');
   return (
     <svg
       width={size}
@@ -22,37 +22,14 @@ export const HotlineCrest: React.FC<{ size?: number }> = ({ size = 44 }) => {
       className="bbs-crest-svg"
       aria-hidden="true"
     >
-      <defs>
-        <linearGradient id={`${uid}-sky`} x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="#1b5699" />
-          <stop offset="55%" stopColor="#2c73bd" />
-          <stop offset="100%" stopColor="#6eb4eb" />
-        </linearGradient>
-        <linearGradient id={`${uid}-beam`} x1="0%" y1="50%" x2="100%" y2="50%">
-          <stop offset="0%" stopColor="#fff7cc" stopOpacity="0.92" />
-          <stop offset="100%" stopColor="#ffffff" stopOpacity="0.06" />
-        </linearGradient>
-        <clipPath id={`${uid}-clip`}>
-          <circle cx="32" cy="32" r="27" />
-        </clipPath>
-      </defs>
-
-      <circle cx="32" cy="32" r="29" fill="#ffffff" stroke="#b9cde2" strokeWidth="1.5" />
-      <g clipPath={`url(#${uid}-clip)`}>
-        <circle cx="32" cy="32" r="27" fill={`url(#${uid}-sky)`} />
-        <circle cx="24" cy="23" r="13" stroke="#ffffff" strokeOpacity="0.22" strokeWidth="0.9" strokeDasharray="2 2.5" />
-        <circle cx="24" cy="23" r="22" stroke="#ffffff" strokeOpacity="0.16" strokeWidth="0.85" strokeDasharray="2 3" />
-        <polygon points="24,23 62,11 62,33" fill={`url(#${uid}-beam)`} />
-        <rect x="4" y="42" width="56" height="20" fill="#133a68" />
-        <path d="M 6 44 Q 18 41 30 44 T 56 44" stroke="#9cd0f8" strokeWidth="1.3" strokeLinecap="round" fill="none" opacity="0.85" />
-        <path d="M 10 49 Q 22 46.5 34 49 T 54 49" stroke="#e2f2ff" strokeWidth="1" strokeLinecap="round" fill="none" opacity="0.65" />
-        <polygon points="21,42 22.5,26 25.5,26 27,42" fill="#ffffff" />
-        <rect x="21.5" y="31.5" width="5" height="3.2" fill="#1b5699" />
-        <rect x="21.5" y="21" width="5" height="5" fill="#fffbeb" stroke="#102c4d" strokeWidth="1" />
-        <path d="M 20.8 21 Q 24 17.2 27.2 21 Z" fill="#102c4d" />
-        <circle cx="24" cy="23.5" r="1.4" fill="#f59e0b" />
-      </g>
-      <circle cx="32" cy="32" r="27" fill="none" stroke="#1b5699" strokeOpacity="0.3" strokeWidth="0.8" />
+      <image
+        href={hotlineCrestImg}
+        x="1"
+        y="1"
+        width="62"
+        height="62"
+        preserveAspectRatio="xMidYMid meet"
+      />
     </svg>
   );
 };
