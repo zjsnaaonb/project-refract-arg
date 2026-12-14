@@ -1,0 +1,857 @@
+@font-face {
+  font-family: 'Inter';
+  src: url('/fonts/Inter.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Geist Mono';
+  src: url('/fonts/GeistMono.ttf') format('truetype');
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+:root {
+  --bg-lab: #eef2f6;
+  --bg-card: #ffffff;
+  --bg-subtle: #f7f9fc;
+  --border: #d5e0eb;
+  --border-strong: #b6c7d8;
+  --ink: #142130;
+  --ink-secondary: #516375;
+  --ink-muted: #768799;
+  --lab-blue: #175987;
+  --lab-blue-hover: #1d6ca3;
+  --lab-blue-soft: rgba(23, 89, 135, 0.09);
+  --alarm-red: #c81e1e;
+  --alarm-red-soft: #fff2f2;
+  --ok-green: #16794c;
+  --ok-green-soft: #ecfdf3;
+  --font-sans: 'Inter', 'Noto Sans SC', 'PingFang SC', sans-serif;
+  --font-serif: 'Noto Serif SC', 'Songti SC', serif;
+  --font-mono: 'Geist Mono', Consolas, monospace;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+  background: var(--bg-lab);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 14.5px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input {
+  font-family: inherit;
+  color: inherit;
+}
+
+.lab-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-lab);
+}
+
+/* ── Top Clinical Telemetry Navigation Bar (Single Row) ── */
+.lab-header {
+  position: sticky;
+  top: 0;
+  z-index: 35;
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: saturate(140%) blur(12px);
+  border-bottom: 1px solid var(--border);
+}
+
+.lab-container {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.lab-header-inner {
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.lab-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.lab-brand-title {
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.lab-nav-tabs {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  height: 100%;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+}
+
+.lab-nav-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.lab-nav-glide {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 2.5px;
+  background: var(--lab-blue);
+  pointer-events: none;
+  will-change: transform, width;
+}
+
+.lab-nav-tabs button {
+  position: relative;
+  height: 100%;
+  padding: 0 12px;
+  background: none;
+  border: none;
+  font-size: 13.5px;
+  color: var(--ink-secondary);
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.lab-nav-tabs button:hover,
+.lab-nav-tabs button.is-active {
+  color: var(--lab-blue);
+}
+
+.lab-nav-tabs button.is-active {
+  font-weight: 600;
+}
+
+.alert-dot-pulse {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--alarm-red);
+}
+
+.lab-tools {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.shift-clock-chip {
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--lab-blue);
+  white-space: nowrap;
+}
+
+.shift-clock-chip.is-alarm {
+  background: var(--alarm-red-soft);
+  border-color: rgba(200, 30, 30, 0.28);
+  color: var(--alarm-red);
+}
+
+.lab-icon-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 7px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-secondary);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+.lab-icon-btn:hover {
+  background: var(--lab-blue-soft);
+  color: var(--lab-blue);
+}
+
+.lab-icon-btn.is-on {
+  background: var(--lab-blue-soft);
+  color: var(--lab-blue);
+  border-color: rgba(23, 89, 135, 0.22);
+}
+
+.hub-return-pill {
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--lab-blue);
+  font-size: 12px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  white-space: nowrap;
+}
+
+.hub-return-pill:hover {
+  border-color: var(--lab-blue);
+  background: var(--bg-subtle);
+}
+
+/* ── Main Clinical Console Workspace ── */
+.lab-main {
+  flex: 1;
+  padding: 20px 0 48px;
+}
+
+.monitor-grid {
+  display: grid;
+  grid-template-columns: 1fr 270px;
+  gap: 16px;
+  align-items: start;
+}
+
+.monitor-stage-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 3px 14px rgba(15, 32, 54, 0.05);
+}
+
+.cctv-feed-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #0d1722;
+}
+
+.cam-action-bar {
+  padding: 14px 18px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.incident-alert-box {
+  padding: 12px 14px;
+  border-radius: 8px;
+  background: var(--alarm-red-soft);
+  border: 1px solid rgba(200, 30, 30, 0.25);
+  color: #7f1d1d;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.incident-timer {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--alarm-red);
+  flex-shrink: 0;
+}
+
+.calm-status-box {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--ok-green-soft);
+  border: 1px solid rgba(22, 121, 76, 0.22);
+  color: var(--ok-green);
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.cam-controls-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.cam-control-meta {
+  font-size: 13px;
+  color: var(--ink-secondary);
+}
+
+.cam-buttons-group {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Right Camera Selector Rail */
+.cam-rail {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.cam-tile {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.cam-tile:hover {
+  border-color: var(--lab-blue);
+}
+
+.cam-tile.is-selected {
+  border-color: var(--lab-blue);
+  background: #f3f8fc;
+  box-shadow: 0 0 0 2px rgba(23, 89, 135, 0.12);
+}
+
+.cam-tile.is-alerting {
+  border-color: var(--alarm-red);
+  background: #fff8f8;
+}
+
+.cam-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lab-blue);
+}
+
+.cam-tile.is-alerting .cam-tile-top {
+  color: var(--alarm-red);
+}
+
+.cam-tile-title {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.cam-tile-note {
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+/* Telemetry Shift Logs */
+.logs-card {
+  margin-top: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 18px;
+}
+
+.logs-card h3 {
+  margin: 0 0 10px;
+  font-size: 14.5px;
+  color: var(--ink);
+}
+
+.shift-log-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.shift-log-list li {
+  font-size: 13px;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding-bottom: 6px;
+  border-bottom: 1px solid #eef2f6;
+}
+
+.shift-log-list li:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.log-time-mono {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+  flex-shrink: 0;
+}
+
+.log-breach {
+  color: var(--alarm-red);
+  font-weight: 500;
+}
+
+.log-warn {
+  color: #8c5a0a;
+}
+
+/* Clinical Buttons */
+.btn-clinical-primary {
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: none;
+  background: var(--lab-blue);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.btn-clinical-primary:hover {
+  background: var(--lab-blue-hover);
+}
+
+.btn-clinical-red {
+  padding: 8px 15px;
+  border-radius: 7px;
+  border: none;
+  background: var(--alarm-red);
+  color: #ffffff;
+  font-size: 13.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.btn-clinical-outline {
+  padding: 7px 13px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  text-decoration: none;
+}
+
+.btn-clinical-outline:hover {
+  border-color: var(--lab-blue);
+  color: var(--lab-blue);
+}
+
+/* ── Rules Binder View (值班守则) ── */
+.rules-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.rule-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rule-code {
+  font-family: var(--font-mono);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--lab-blue);
+}
+
+.rule-official {
+  margin: 0;
+  font-size: 14px;
+  color: var(--ink);
+}
+
+.rule-override {
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: var(--alarm-red-soft);
+  border-left: 3px solid var(--alarm-red);
+  color: #841818;
+  font-size: 13.5px;
+  line-height: 1.65;
+}
+
+/* ── Spectrum Tuner View (声学频谱) ── */
+.spectrum-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.panel-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.panel-card-head h2 {
+  margin: 0;
+  font-size: 18px;
+  color: var(--ink);
+}
+
+.mono-chip {
+  padding: 4px 10px;
+  border-radius: 6px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--lab-blue);
+}
+
+.oscilloscope-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.tuner-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.freq-slider {
+  width: 100%;
+  accent-color: var(--lab-blue);
+}
+
+.tuner-nudge-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.nudge-group {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.freq-input-form {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.freq-input-form input {
+  width: 140px;
+  padding: 7px 11px;
+  border-radius: 7px;
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 13.5px;
+  outline: none;
+}
+
+.freq-input-form input:focus {
+  border-color: var(--lab-blue);
+}
+
+.clinical-notice-line {
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border);
+  font-size: 13.5px;
+  color: var(--ink);
+}
+
+.transcript-card {
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: #f5f9fd;
+  border: 1px solid #bad0e4;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.transcript-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.logs-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.logs-card-head h3 {
+  margin: 0;
+}
+
+.clinical-audio-inline,
+.clinical-audio-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.clinical-audio-bar {
+  padding: 8px 12px;
+  border-radius: 8px;
+  background: var(--bg-card);
+  border: 1px solid #c9dceb;
+}
+
+.clinical-audio-dur {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  color: var(--ink-muted);
+}
+
+.transcript-card p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.72;
+}
+
+/* ── Final Shift Lockdown View (终班封锁) ── */
+.lockdown-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 24px 26px;
+}
+
+.lockdown-panel h2 {
+  margin: 0 0 10px;
+  font-size: 20px;
+}
+
+.choice-grid-beta {
+  margin-top: 16px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.choice-card-beta {
+  padding: 18px 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.choice-card-beta h3 {
+  margin: 0;
+  font-size: 16.5px;
+}
+
+.echo-handoff-beta {
+  margin-top: 18px;
+  padding: 16px 18px;
+  border-radius: 10px;
+  background: #f3f8fc;
+  border: 1px solid #bad0e4;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.echo-row-beta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.echo-token-pill {
+  padding: 6px 12px;
+  border-radius: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--lab-blue);
+}
+
+/* ── Full-Screen High-Impact Horror Jumpscare Overlay ── */
+.jumpscare-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 999;
+  background: #020305;
+  overflow: hidden;
+  animation: scare-flash-shake 0.78s cubic-bezier(0.2, 0.9, 0.3, 1) forwards;
+}
+
+.jumpscare-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  animation: scare-lunge 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+@keyframes scare-flash-shake {
+  0% {
+    opacity: 0;
+    filter: brightness(2.6) contrast(1.4);
+    transform: translate3d(0, 0, 0);
+  }
+  12% {
+    opacity: 1;
+    filter: brightness(1.4) contrast(1.2);
+    transform: translate3d(-12px, 8px, 0);
+  }
+  28% {
+    filter: invert(0.14) contrast(1.5);
+    transform: translate3d(14px, -10px, 0);
+  }
+  46% {
+    filter: brightness(1.1) contrast(1.2);
+    transform: translate3d(-9px, -6px, 0);
+  }
+  72% {
+    opacity: 1;
+    transform: translate3d(5px, 4px, 0);
+  }
+  100% {
+    opacity: 0.96;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes scare-lunge {
+  0% {
+    transform: scale(0.84);
+  }
+  20% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: scale(1.16);
+  }
+}
+
+.reduced-scare-banner {
+  position: fixed;
+  top: 68px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 999;
+  padding: 12px 18px;
+  border-radius: 10px;
+  background: var(--alarm-red-soft);
+  border: 1px solid rgba(200, 30, 30, 0.35);
+  color: #7f1d1d;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.14);
+}
+
+/* Reduced Intensity Safeguard */
+.is-reduced-intensity *,
+.is-reduced-intensity *::before,
+.is-reduced-intensity *::after {
+  animation-duration: 0.01ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.01ms !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media (max-width: 900px) {
+  .monitor-grid,
+  .rules-grid,
+  .choice-grid-beta {
+    grid-template-columns: 1fr;
+  }
+  .lab-brand-title {
+    display: none;
+  }
+}
+
+@media (max-width: 680px) {
+  .lab-header-inner {
+    height: auto;
+    padding: 8px 0;
+    flex-wrap: wrap;
+  }
+  .lab-nav-tabs {
+    order: 3;
+    width: 100%;
+    height: 38px;
+  }
+}

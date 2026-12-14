@@ -1,0 +1,10 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+assets-review/
+.env
+.env.local
+.env.*.local
+tools/audio-studio/raw/
+

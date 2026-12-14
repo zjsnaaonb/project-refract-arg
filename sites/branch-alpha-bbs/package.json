@@ -1,0 +1,28 @@
+{
+  "name": "@refract/branch-alpha",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --port 5171",
+    "build": "tsc -p tsconfig.json && vite build",
+    "preview": "vite preview --port 5171",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@refract/audio-fx": "workspace:*",
+    "@refract/canon": "workspace:*",
+    "@refract/motion": "workspace:*",
+    "@refract/protocol": "workspace:*",
+    "lucide-react": "^0.511.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.5.0",
+    "typescript": "^5.8.2",
+    "vite": "^6.3.5"
+  }
+}

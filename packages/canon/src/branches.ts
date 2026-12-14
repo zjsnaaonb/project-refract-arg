@@ -1,0 +1,171 @@
+import type { BranchDefinition, BranchId, SubBranchId } from './types.ts';
+
+export const WORLD_ORIGIN = {
+  projectName: '白汐折镜 / PROJECT REFRACT',
+  cityName: '白汐市（望潮县）',
+  areaCode: '0590',
+  postalCode: '404712',
+  splitTimestamp: '11-14 03:17',
+  anomalyPhone: '0590-4040317',
+  anomalyFrequencyMhz: '40.4317 MHz',
+  originAddress: '潮音街 44 号 / 七号防波堤',
+  secretEndingCommand: 'LIGHTHOUSE-0317',
+} as const;
+
+export const BRANCHES: Record<string, BranchDefinition> = {
+  hub: {
+    id: 'hub',
+    code: '总站 · BRANCH-00',
+    title: '白汐折镜',
+    subtitle: '独立完整主线 · 失联网页与异常路由档案库',
+    eraLabel: '2019–2026',
+    genreTags: ['数字考古', '多版本比对', '世界观枢纽'],
+    horrorTier: 2,
+    horrorDescription: '冷静克制的档案推理，随进度逐步浮现日志异常与世界线渗漏。',
+    gameplaySummary: '独立完成全套 0%→100% 调查主线：深层检索、快照版本对比、源码排查与三结局抉择。',
+    status: 'live',
+    devUrl: 'http://localhost:5170',
+    prodEnvKey: 'VITE_URL_HUB',
+    worldviewConnections: ['白汐市 11·14 03:17 折光总档案', '记录所有平行分支的背景坐标'],
+  },
+  alpha: {
+    id: 'alpha',
+    code: '独立分支 α',
+    title: '白汐热线 · 临港社区网',
+    subtitle: 'bbs.baixi-hotline.cn',
+    eraLabel: '2004 千禧旧网',
+    genreTags: ['千禧旧网', '都市怪谈', '细思极恐'],
+    horrorTier: 1,
+    horrorDescription: '零跳脸纯细思极恐，依靠老论坛真实发帖语境与删帖残留让人脊背发凉。',
+    gameplaySummary: '独立社交考古玩法：翻查停网前 72 小时论坛旧帖、还原被删引用楼层与旧私信。',
+    status: 'live',
+    devUrl: 'http://localhost:5171',
+    prodEnvKey: 'VITE_URL_ALPHA',
+    worldviewConnections: ['与总站共用角色：林砚（老林714）、记者沈微', '事件同属 11·14 03:17 大雾夜'],
+    salvage: {
+      domain: 'bbs.baixi-hotline.cn',
+      acceptedDomains: ['bbs.baixi-hotline.cn', 'baixi-hotline.cn', '218.74.44.14'],
+      acceptedKeys: ['老林714', '218.74.44.14', '0412', '林砚'],
+      hubSyncReward: 25,
+      unlocksSnapshotId: 'SNAP-101',
+    },
+    resonanceSlot: 'SLOT-ALPHA',
+  },
+  beta: {
+    id: 'beta',
+    code: '独立分支 β',
+    title: '第七潮汐声学与睡眠观测站',
+    subtitle: 'obs07.tidal-acoustic.internal',
+    eraLabel: '2019 异常设施',
+    genreTags: ['现代机构', '规则怪谈', '高压值班'],
+    horrorTier: 3,
+    horrorDescription: '夜班高压值班与多路监控压迫，内置缓和模式开关。',
+    gameplaySummary: '独立夜班值守玩法：切换多路设施监控、判别矛盾《夜班守则》并破译 40.4317MHz 音频频谱。',
+    status: 'live',
+    devUrl: 'http://localhost:5172',
+    prodEnvKey: 'VITE_URL_BETA',
+    worldviewConnections: ['潮音街 44 号在该世界线为地下三层隔离设施', '受试者 SUBJ-0412 与工程师 SW-1114'],
+    salvage: {
+      domain: 'obs07.tidal-acoustic.internal',
+      acceptedDomains: [
+        'obs07.tidal-acoustic.internal',
+        'obs07.tidal-acoustic.internal:4043',
+      ],
+      acceptedKeys: ['SW-1114', 'B3-0412', 'SUBJ-0412', '4043'],
+      hubSyncReward: 25,
+      unlocksSnapshotId: 'SNAP-102',
+    },
+    resonanceSlot: 'SLOT-BETA',
+  },
+  gamma: {
+    id: 'gamma',
+    code: '独立分支 γ',
+    title: '白汐县地方志与沉水村宗谱平台',
+    subtitle: 'chronicle.baixi-archive.gov',
+    eraLabel: '1996 民俗档案',
+    genreTags: ['中式民俗', '禁忌规则', '宗谱考据'],
+    horrorTier: 2,
+    horrorDescription: '阴冷民俗压迫、生卒倒错与触犯查谱避讳后的朱砂反噬。',
+    gameplaySummary: '独立民俗考据玩法：遵守查谱避讳规则、修补沉水村失落世系并叠合水库淹没区地图。',
+    status: 'in-development',
+    devUrl: 'http://localhost:5173',
+    prodEnvKey: 'VITE_URL_GAMMA',
+    worldviewConnections: ['沉水村第七房（卷宗 BX-1996-07）', '与总站共享林氏旁支与沈微校对记录'],
+    salvage: {
+      domain: 'chronicle.baixi-archive.gov',
+      acceptedDomains: ['chronicle.baixi-archive.gov', 'baixi-archive.gov'],
+      acceptedKeys: ['BX-1996-07', '沉水七房', '沉水村', '第七房'],
+      hubSyncReward: 25,
+      unlocksSnapshotId: 'SNAP-103',
+    },
+    resonanceSlot: 'SLOT-GAMMA',
+  },
+  delta: {
+    id: 'delta',
+    code: '独立分支 δ',
+    title: '『晚安白汐』私人博客 & 404 工单',
+    subtitle: 'goodnight.baixi.me',
+    eraLabel: '2009 幽灵死链',
+    genreTags: ['幽灵互联网', '元恐怖', '对话博弈'],
+    horrorTier: 3,
+    horrorDescription: '破第四面墙与活体网页心理博弈，反客为主试探访客。',
+    gameplaySummary: '独立活体对话玩法：与仍在运行的 404 自动工单系统反向套话，结合源码与隐藏路径脱身。',
+    status: 'in-development',
+    devUrl: 'http://localhost:5174',
+    prodEnvKey: 'VITE_URL_DELTA',
+    worldviewConnections: ['博主沈微与停服回调码 0590-4040317', '与总站维护者陆沉存在隐秘背景交叉'],
+    salvage: {
+      domain: 'goodnight.baixi.me',
+      acceptedDomains: ['goodnight.baixi.me', 'baixi.me'],
+      acceptedKeys: ['0590-4040317', '03:17', '0317', 'L.Chen', '陆沉'],
+      hubSyncReward: 25,
+      unlocksSnapshotId: 'SNAP-104',
+    },
+    resonanceSlot: 'SLOT-DELTA',
+  },
+  epsilon: {
+    id: 'epsilon',
+    code: '扩展分支 ε',
+    title: '白汐有线电视 · 午夜点播与应急广播',
+    subtitle: 'tv.baixi-cable.local',
+    eraLabel: '1999 模拟信号',
+    genreTags: ['模拟恐怖', '调频切台', '广播插播'],
+    horrorTier: 2,
+    horrorDescription: '独立模拟电视调频与午夜应急插播逐帧异象。',
+    gameplaySummary: '独立调频解谜玩法：在雪花噪点与午夜测试卡之间切换频道，捕捉 03:17 异常插播。',
+    status: 'planned',
+    devUrl: 'http://localhost:5175',
+    prodEnvKey: 'VITE_URL_EPSILON',
+    worldviewConnections: ['共享 40.4317 MHz 频段与白汐停航夜广播静默事件'],
+  },
+  zeta: {
+    id: 'zeta',
+    code: '扩展分支 ζ',
+    title: '潮港旧货与法拍遗物网',
+    subtitle: 'auction.chaogang.net',
+    eraLabel: '2014 二手交易',
+    genreTags: ['物品推理', '日常微恐', '物流追踪'],
+    horrorTier: 1,
+    horrorDescription: '从普通二手闲置物品的细节、评价与退货记录拼出失踪真相。',
+    gameplaySummary: '独立物品考古玩法：检视老旧机械表、录像带与旧船票的卖家留言和异常物流轨迹。',
+    status: 'planned',
+    devUrl: 'http://localhost:5176',
+    prodEnvKey: 'VITE_URL_ZETA',
+    worldviewConnections: ['拍卖品中多次出现停在 03:17 的银色机械表与潮音街旧址邮包'],
+  },
+};
+
+/** The 4 initial archival dossiers investigated inside the Hub's own 0% -> 100% solo story. */
+export const HUB_SALVAGE_BRANCH_IDS: SubBranchId[] = ['alpha', 'beta', 'gamma', 'delta'];
+
+/** Backward-compatible alias */
+export const SUB_BRANCH_IDS: SubBranchId[] = HUB_SALVAGE_BRANCH_IDS;
+
+/** Open extensible catalog of ALL independent sub-ARGs in the shared universe (1 + N). */
+export const UNIVERSE_SUB_BRANCHES: BranchDefinition[] = Object.values(BRANCHES).filter(
+  (b) => b.id !== 'hub',
+);
+
+export function getBranchById(id: BranchId): BranchDefinition | undefined {
+  return BRANCHES[id];
+}

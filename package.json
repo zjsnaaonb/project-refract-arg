@@ -1,0 +1,26 @@
+{
+  "name": "project-refract-arg",
+  "private": true,
+  "version": "0.1.0",
+  "description": "《白汐折镜 / PROJECT REFRACT》平行宇宙跨站点恐怖网页 ARG Monorepo",
+  "packageManager": "pnpm@11.28.5",
+  "scripts": {
+    "dev:hub": "pnpm --filter @refract/hub-archive dev",
+    "build:hub": "pnpm --filter @refract/hub-archive build",
+    "preview:hub": "pnpm --filter @refract/hub-archive preview",
+    "dev:alpha": "pnpm --filter @refract/branch-alpha dev",
+    "build:alpha": "pnpm --filter @refract/branch-alpha build",
+    "preview:alpha": "pnpm --filter @refract/branch-alpha preview",
+    "dev:beta": "pnpm --filter @refract/branch-beta dev",
+    "build:beta": "pnpm --filter @refract/branch-beta build",
+    "preview:beta": "pnpm --filter @refract/branch-beta preview",
+    "build:all": "pnpm build:hub && pnpm build:alpha && pnpm build:beta",
+    "canon:verify": "tsx packages/canon/src/verify.ts",
+    "protocol:verify": "tsx packages/protocol/src/verify.ts",
+    "typecheck": "pnpm -r typecheck"
+  },
+  "devDependencies": {
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.2"
+  }
+}
