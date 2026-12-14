@@ -38,12 +38,12 @@ const ENDING_COPY: Record<
     ],
   },
   lighthouse: {
-    title: '镜像灯塔（LIGHTHOUSE-0317）',
+    title: '镜像灯塔 · 断链保全',
     tone: 'true',
     paragraphs: [
       '保全口令校验通过。沈微预埋的单向逃生阀在断链前 3 秒成功触发。',
       '通往主现实的危险路由已被切断，同时所有见证者的真实记忆碎片被安全转储至只读灯塔档案。',
-      '七秒后，监测端捕捉到更多来自未知独立分支的微弱信号——白汐的折光，仍在别处延续。',
+      '七秒后，监测端捕捉到更多来自未知网段的微弱信号——白汐的折光，仍在别处延续。',
     ],
   },
 };
@@ -80,7 +80,7 @@ export const OriginCoreView: React.FC<OriginCoreViewProps> = ({
             <h1>原点档案未解密</h1>
 
             <div className="vault-single-metric">
-              <span>在「路由」中解析全部 4 组总站核心档案即可独立解锁</span>
+              <span>在「路由」中校验全部 4 组异常路由后即可解除封锁</span>
               <strong>{salvagedCount} / 4</strong>
             </div>
           </div>

@@ -59,11 +59,11 @@ export const HARD_ANCHORS: HardAnchor[] = [
   },
   {
     id: 'anchor-lighthouse-cmd',
-    label: '隐藏真结局断链指令',
+    label: '灯塔断链口令',
     value: 'LIGHTHOUSE-0317',
     category: 'code',
     appearsIn: ['hub', 'alpha', 'beta', 'gamma', 'delta'],
-    notes: '由沈微分散埋藏于总站四份分支解锁残片中的最终保全口令。',
+    notes: '由沈微分散埋藏于四份回源残片中的保全口令。',
   },
 ];
 
@@ -77,60 +77,60 @@ export const RESONANCE_SLOTS: Record<ResonanceSlotId, ResonanceSlotSpec> = {
     branchId: 'alpha',
     shortCode: 'A1',
     eventId: 'ALPHA_DRAFT_RECOVERED',
-    title: '分支 α 回响 · 2004 停网草稿箱',
-    diegeticSource: '《白汐热线 2004》隐藏结局回执',
+    title: '2004 停网草稿箱附注',
+    diegeticSource: '《白汐热线 2004》停网草稿箱回执',
     bonusLore:
-      '【跨世界观彩蛋 · α】老林714 在草稿箱末尾多写了一句从未发出过的话：“如果未来有人做了一个收集旧网页的库，告诉他别在半夜三点十七分刷新。”',
+      '【停网草稿箱附注】老林714 在草稿箱末尾多写了一句从未发出过的话：“如果未来有人做了一个收集旧网页的库，告诉他别在半夜三点十七分刷新。”',
   },
   'SLOT-BETA': {
     slotId: 'SLOT-BETA',
     branchId: 'beta',
     shortCode: 'B2',
     eventId: 'BETA_SPECTRUM_DECODED',
-    title: '分支 β 回响 · 40.4317MHz 静音舱频谱',
-    diegeticSource: '《第七潮汐观测站》夜班破译回执',
+    title: '40.4317MHz 静音舱频谱附注',
+    diegeticSource: '《第七潮汐观测站》值班破译回执',
     bonusLore:
-      '【跨世界观彩蛋 · β】工程师 SW-1114 的音频转译附注：B3-0412 门缝渗出的海水经化验与 1996 年白汐水库库底淤泥成分一致，而非外海海水。',
+      '【音频转译附注】工程师 SW-1114 记录：B3-0412 门缝渗出的海水经化验与 1996 年白汐水库库底淤泥成分一致，而非外海海水。',
   },
   'SLOT-GAMMA': {
     slotId: 'SLOT-GAMMA',
     branchId: 'gamma',
     shortCode: 'G3',
     eventId: 'GAMMA_LINEAGE_RESTORED',
-    title: '分支 γ 回响 · 沉水七房补录印记',
-    diegeticSource: '《白汐地方志宗谱库》隐藏卷宗回执',
+    title: '沉水七房补录印记',
+    diegeticSource: '《白汐地方志宗谱库》补录卷宗回执',
     bonusLore:
-      '【跨世界观彩蛋 · γ】宗谱夹页手抄小字：沉水七房并非绝嗣，而是守灯塔的旁支；凡记下七房名讳者，其姓名会被自动录入另一处白汐的户籍簿。',
+      '【宗谱夹页手抄】沉水七房并非绝嗣，而是守灯塔的旁支；凡记下七房名讳者，其姓名会被自动录入另一处白汐的户籍簿。',
   },
   'SLOT-DELTA': {
     slotId: 'SLOT-DELTA',
     branchId: 'delta',
     shortCode: 'D4',
     eventId: 'DELTA_GHOST_TRACE_EXTRACTED',
-    title: '分支 δ 回响 · 404 工单底稿',
-    diegeticSource: '《晚安白汐 404》隐藏对话回执',
+    title: '404 工单底稿',
+    diegeticSource: '《晚安白汐 404》工单底稿回执',
     bonusLore:
-      '【跨世界观彩蛋 · δ】工单系统底层日志：陆沉离开前把总站源码镜像了一份到公共网段，以便每个误入白汐分支的人最终都能找到彼此世界观的拼图。',
+      '【工单底层日志】陆沉离开前把归档索引镜像了一份到公共网段，以便每个误入白汐旧网的人最终都能拼合彼此的线索。',
   },
   'SLOT-EPSILON': {
     slotId: 'SLOT-EPSILON',
     branchId: 'epsilon',
     shortCode: 'E5',
     eventId: 'EPSILON_CARRIER_SILENCED',
-    title: '分支 ε 回响 · 1999 午夜有线插播',
-    diegeticSource: '《白汐有线电视 1999》反相静默回执',
+    title: '1999 午夜有线插播记录',
+    diegeticSource: '《白汐有线电视 1999》播控反相回执',
     bonusLore:
-      '【跨世界观彩蛋 · ε】广电六层播控日志附页：1999-11-14 凌晨的 40.4317 MHz 倒灌载波中，隐约叠加了五年后白汐热线拨号猫的握手声。',
+      '【广电六层播控附页】1999-11-14 凌晨的 40.4317 MHz 倒灌载波中，隐约叠加了五年后白汐热线拨号猫的握手声。',
   },
   'SLOT-ZETA': {
     slotId: 'SLOT-ZETA',
     branchId: 'zeta',
     shortCode: 'Z6',
     eventId: 'ZETA_ESTATE_SEALED',
-    title: '分支 ζ 回响 · 2014 法拍遗物退件单',
+    title: '2014 法拍遗物退件单',
     diegeticSource: '《潮港法拍遗物网 2014》海事铅封回执',
     bonusLore:
-      '【跨世界观彩蛋 · ζ】海事封存库入库备注：退回的四件遗物称重比 1996 年登记时多出 44 克——打开表背发现里面夹着一张被海水泡软的潮音街旧纸条。',
+      '【海事封存库备注】退回的四件遗物称重比 1996 年登记时多出 44 克——打开表背发现里面夹着一张被海水泡软的潮音街旧纸条。',
   },
 };
 

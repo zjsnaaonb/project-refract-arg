@@ -636,14 +636,14 @@ export const App: React.FC = () => {
 
                 <div className="echo-banner">
                   <div>
-                    <strong>跨世界观回响凭证（可选彩蛋）</strong>
-                    <span className="echo-desc">可带回总站《白汐折镜》解锁 2014 遗物物流补完档案</span>
+                    <strong>封存回执凭证</strong>
+                    <span className="echo-desc">可携回《白汐折镜》档案库核验 2014 遗物退件记录</span>
                   </div>
                   <div className="echo-controls">
                     <code className="echo-code">{resonanceToken}</code>
                     <button type="button" className="btn-white" onClick={handleCopyToken}>
                       {copiedToken ? <Check size={14} /> : <Copy size={14} />}
-                      <span>{copiedToken ? '已复制' : '复制回响码'}</span>
+                      <span>{copiedToken ? '已复制' : '复制回执码'}</span>
                     </button>
                     <a
                       className="btn-orange"
@@ -651,7 +651,7 @@ export const App: React.FC = () => {
                       target="_blank"
                       rel="noreferrer"
                     >
-                      <span>返回总站</span>
+                      <span>前往白汐折镜</span>
                       <ArrowUpRight size={14} />
                     </a>
                   </div>

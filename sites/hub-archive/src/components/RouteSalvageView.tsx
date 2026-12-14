@@ -102,7 +102,7 @@ export const RouteSalvageView: React.FC<RouteSalvageViewProps> = ({
         <div className="band-header">
           <h1 className="page-display-title">路由解析</h1>
           <span className="band-counter">
-            总站主线 {salvagedBranches.length * 25}%
+            路由完整度 {salvagedBranches.length * 25}%
           </span>
         </div>
 
@@ -187,15 +187,15 @@ export const RouteSalvageView: React.FC<RouteSalvageViewProps> = ({
                           target="_blank"
                           rel="noreferrer"
                         >
-                          独立游玩 <ExternalLink size={13} />
+                          访问镜像 <ExternalLink size={13} />
                         </a>
                       ) : (
-                        <span className="route-pending">独立分支建设中</span>
+                        <span className="route-pending">信号同步中</span>
                       )}
                     </div>
                   </>
                 ) : (
-                  <div className="route-locked-copy">从总站快照的版本对比与源码中提取线索</div>
+                  <div className="route-locked-copy">从快照版本对比与 HTTP 源码中提取对应线索</div>
                 )}
               </article>
             );

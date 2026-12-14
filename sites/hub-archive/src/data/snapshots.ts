@@ -66,7 +66,7 @@ export const EVIDENCE_PHOTOS: Record<ArtworkId, EvidencePhoto> = {
   'photo-desk-lchen': {
     id: 'photo-desk-lchen',
     title: '2026 · 03:17 折光棱镜与平行射线',
-    caption: '同一道白汐时间线在 03:17 折裂为多条独立平行分支，回调编码 0590-4040317。',
+    caption: '同一道白汐时间线在 03:17 折裂为多条镜像网段，回调编码 0590-4040317。',
   },
 };
 
@@ -115,10 +115,10 @@ export const ARCHIVE_SNAPSHOTS: ArchiveSnapshot[] = [
 <meta name="author" content="白汐港务信息科" />
 <!-- [L.Chen 批注]：同一 URL 返回了两份完全不同的 HTML。
      版 B 引用了一个 2004 年本应已经关停的本地论坛域名：bbs.baixi-hotline.cn
-     发帖人 ID：老林714。请去【路由】尝试拉取该分支。 -->
+     发帖人 ID：老林714。可尝试在【路由】中回源拉取该网段。 -->
 <p>值班电话：0590-4040317</p>`,
     evidencePhotoId: 'photo-breakwater-2004',
-    tags: ['2004', '七号堤防', '老林714', '分支α'],
+    tags: ['2004', '七号堤防', '老林714', 'α 网段'],
   },
   {
     id: 'SNAP-002',
@@ -130,7 +130,7 @@ export const ARCHIVE_SNAPSHOTS: ArchiveSnapshot[] = [
     httpStatus: '200 OK',
     sha256Short: '4a12e80c',
     initiallyIndexed: true,
-    summary: '看似寻常的地方晚报新闻简讯，但在时间、地点与失踪人员描述上隐含多个跨分支锚点。',
+    summary: '看似寻常的地方晚报新闻简讯，但在时间、地点与失踪人员描述上隐含多个交叉锚点。',
     bodyParagraphs: [
       '本报讯（实习记者 沈微）11 月 14 日凌晨 3 时 17 分前后，我市临港老城区遭遇罕见浓雾，潮音街 44 号一带发生约 14 分钟的固定电话串线及有线广播静默。',
       '电信部门排查称系机房返潮引起，但多名居民反映听筒内传出类似海浪拍击防波堤的低频杂音。记者随后前往七号堤防走访，现场仅见零星积水。',
@@ -193,10 +193,10 @@ export const ARCHIVE_SNAPSHOTS: ArchiveSnapshot[] = [
     rawHtmlSnippet: `<!-- WARNING: Private RFC1918 route leaked into public crawl -->
 <div class="chamber-status" data-host="obs07.tidal-acoustic.internal" data-port="4043">
   <span data-engineer="SW-1114">B3-0412: SEAWATER INGRESS DETECTED</span>
-  <!-- [L.Chen 批注]：这个世界线里，潮音街 44 号根本不是居民楼，而是一整座隔离研究所！ -->
+  <!-- [L.Chen 批注]：在这份记录里，潮音街 44 号根本不是居民楼，而是一整座隔离研究所！ -->
 </div>`,
     evidencePhotoId: 'photo-corridor-2019',
-    tags: ['2019', 'B3-0412', 'SW-1114', '分支β'],
+    tags: ['2019', 'B3-0412', 'SW-1114', 'β 网段'],
   },
   {
     id: 'SNAP-004',
@@ -236,7 +236,7 @@ export const ARCHIVE_SNAPSHOTS: ArchiveSnapshot[] = [
      每逢农历十五，chronicle.baixi-archive.gov 都会自己长出一页《招潮志》。
      卷宗号 BX-1996-07 原件我偷偷扫下来了。 -->`,
     evidencePhotoId: 'photo-ledger-1996',
-    tags: ['1996', '沉水村', 'BX-1996-07', '分支γ'],
+    tags: ['1996', '沉水村', 'BX-1996-07', 'γ 网段'],
   },
   {
     id: 'SNAP-005',
@@ -268,14 +268,14 @@ Disallow: /branch-00/origin
 # Ghost Host Detected: goodnight.baixi.me
 # Callback Code: 0590-4040317
 # 提示：查看维护日志 LOG-04 中的陆沉书桌实拍照。`,
-    tags: ['robots.txt', 'goodnight.baixi.me', '0590-4040317', '分支δ'],
+    tags: ['robots.txt', 'goodnight.baixi.me', '0590-4040317', 'δ 网段'],
   },
 
   // --- Hidden / Unlockable Snapshots ---
   {
     id: 'SNAP-099',
     url: 'http://node00.grey-tide.local/audit/first-handshake.log',
-    title: '【隐藏档案】GreyTideCrawler 首次握手异常审计记录',
+    title: '【未索引记录】GreyTideCrawler 首次握手异常审计记录',
     branchId: 'hub',
     capturedAt: '2019-11-14 03:17:00',
     sourceIp: '127.0.0.1 -> 218.74.44.00',
@@ -296,13 +296,13 @@ Disallow: /branch-00/origin
     ],
     rawHtmlSnippet: `<!-- PARADOX AUDIT:
      Who registered archive_unit_00 before 2026?
-     Hint: Salvage all 4 branches to unlock SNAP-104. -->`,
-    tags: ['隐藏档案', '时间悖论', '陆沉'],
+     Audit Note: Cross-route 4 nodes to expose SNAP-104. -->`,
+    tags: ['未索引档案', '时间悖论', '陆沉'],
   },
   {
     id: 'SNAP-101',
     url: 'http://bbs.baixi-hotline.cn/viewthread.php?tid=40412',
-    title: '【分支 α 打捞成功】白汐热线 2004 删帖残留：墙里的潮声',
+    title: '【路由 α 已回源】白汐热线 2004 删帖残留：墙里的潮声',
     branchId: 'alpha',
     capturedAt: '2004-11-14 03:17:01',
     sourceIp: '218.74.44.14',
@@ -310,7 +310,7 @@ Disallow: /branch-00/origin
     sha256Short: 'a1040412',
     initiallyIndexed: false,
     unlockedByBranch: 'alpha',
-    summary: '成功打捞分支 α 后截获的 2004 论坛残片，内含前往子站 01 的携带线索与沈微暗线拼图 #1。',
+    summary: '回源解析 α 网段后截获的 2004 论坛残片，保留了老林714的最后发帖与沈微暗线批注（1/4）。',
     bodyParagraphs: [
       '【白汐热线 · 临港夜话】楼主：老林714（发帖时间：2004-11-14 03:14）：“窗外起大雾了，整条潮音街安静得吓人，但我家卧室承重墙里一直有退潮的哗哗声。拿收音机调到 40.4317 兆赫，里面有人用我自己的声音在念门牌号。”',
       '【2楼引用残留（原楼已删）】管理员于 03:18 删除了主贴，但系统快照保留了老林714 的最后一句回复：“门外有人敲门。我从猫眼看出去，走廊灯亮着，站着的人戴着跟我一模一样停在 3 点 17 分的表。”',
@@ -323,14 +323,14 @@ Disallow: /branch-00/origin
       'X-Cipher-Part-1: LIGHT',
     ],
     rawHtmlSnippet: `<!-- Branch Alpha Salvaged -->
-<!-- Carry into Sub-ARG 01 (bbs.baixi-hotline.cn): 老林714 / 218.74.44.14 -->
+<!-- Target Mirror 01 (bbs.baixi-hotline.cn): 老林714 / 218.74.44.14 -->
 <!-- Shen Wei Seal Fragment [1/4]: LIGHT -->`,
-    tags: ['分支α已打捞', '老林714', '暗线拼图1/4'],
+    tags: ['α 网段', '老林714', '批注 1/4'],
   },
   {
     id: 'SNAP-102',
     url: 'http://obs07.tidal-acoustic.internal:4043/log/b3-0412',
-    title: '【分支 β 打捞成功】第七观测站 B3-0412 睡眠口述转译',
+    title: '【路由 β 已回源】第七观测站 B3-0412 睡眠口述转译',
     branchId: 'beta',
     capturedAt: '2019-11-14 03:17:09',
     sourceIp: '10.44.7.19',
@@ -338,7 +338,7 @@ Disallow: /branch-00/origin
     sha256Short: 'b2041207',
     initiallyIndexed: false,
     unlockedByBranch: 'beta',
-    summary: '成功打捞分支 β 后截获的静音舱音频转译记录，揭示 2019 受试者与 2004 教师的镜像关联，含暗线拼图 #2。',
+    summary: '回源解析 β 网段后截获的静音舱音频转译记录，附有工程师 SW-1114 对受试者编号与 2004 论坛的对照批注（2/4）。',
     bodyParagraphs: [
       '【B3-0412 睡眠语音转译 · 03:17】受试者 SUBJ-0412（林砚）在心率 44 bpm 状态下平稳开口：“请转告潮音街的邻居，不要在雾天上七号堤防，灯塔底下站着的不是巡逻员。”',
       '【值班工程师 SW-1114 加密旁注】受试者从未接触过互联网，却一字不差背出了一个名为 bbs.baixi-hotline.cn 的网站 IP。我怀疑这座地下观测站本身就是另一个白汐折出来的隔离舱。',
@@ -351,14 +351,14 @@ Disallow: /branch-00/origin
       'X-Cipher-Part-2: HOUSE',
     ],
     rawHtmlSnippet: `<!-- Branch Beta Salvaged -->
-<!-- Carry into Sub-ARG 02 (Seventh Tidal Observatory): SW-1114 / B3-0412 -->
+<!-- Target Mirror 02 (Seventh Tidal Observatory): SW-1114 / B3-0412 -->
 <!-- Shen Wei Seal Fragment [2/4]: HOUSE -->`,
-    tags: ['分支β已打捞', 'SUBJ-0412', '暗线拼图2/4'],
+    tags: ['β 网段', 'SUBJ-0412', '批注 2/4'],
   },
   {
     id: 'SNAP-103',
     url: 'http://chronicle.baixi-archive.gov/lineage/bx-1996-07',
-    title: '【分支 γ 打捞成功】白汐县志异常增页：《招潮志·七房残段》',
+    title: '【路由 γ 已回源】白汐县志异常增页：《招潮志·七房残段》',
     branchId: 'gamma',
     capturedAt: '2026-11-14 03:17:12',
     sourceIp: '218.74.44.96',
@@ -366,7 +366,7 @@ Disallow: /branch-00/origin
     sha256Short: 'g3199607',
     initiallyIndexed: false,
     unlockedByBranch: 'gamma',
-    summary: '成功打捞分支 γ 后截获的异常地方志页，记载沉水七房禁忌与活人补录奇事，含暗线拼图 #3。',
+    summary: '回源解析 γ 网段后截获的地方志异常增页，记载沉水七房禁忌与 2026 年迁坟单补录异常（3/4）。',
     bodyParagraphs: [
       '【白汐县志 · 异常自动生成页（无录入员署名）】光绪年间记：潮退见旧基，雾起闻叩门。凡沉水第七房后人，逢十一月十四寅初刻，不可照镜、不可应门、不可查谱三遍。',
       '【2026 年异常迁坟单摘录】卷宗号 BX-1996-07 原标“1996年迁出无后”，但今晨数据库自动更新了一行朱砂小字：“户主林砚，签印日期：今日；经办联络：goodnight.baixi.me”。',
@@ -379,14 +379,14 @@ Disallow: /branch-00/origin
       'X-Cipher-Part-3: -03',
     ],
     rawHtmlSnippet: `<!-- Branch Gamma Salvaged -->
-<!-- Carry into Sub-ARG 03 (Baixi Chronicle): BX-1996-07 / 沉水第七房 -->
+<!-- Target Mirror 03 (Baixi Chronicle): BX-1996-07 / 沉水第七房 -->
 <!-- Shen Wei Seal Fragment [3/4]: -03 -->`,
-    tags: ['分支γ已打捞', '沉水七房', '暗线拼图3/4'],
+    tags: ['γ 网段', '沉水七房', '批注 3/4'],
   },
   {
     id: 'SNAP-104',
     url: 'http://goodnight.baixi.me/404-ticket/archive-unit-00',
-    title: '【分支 δ 打捞成功】404 幽灵工单底层审计与陆沉加密底稿',
+    title: '【路由 δ 已回源】404 幽灵工单底层审计与陆沉加密底稿',
     branchId: 'delta',
     capturedAt: '2026-11-14 03:17:19',
     sourceIp: '127.0.0.1 (GHOST-LOOP)',
@@ -394,11 +394,11 @@ Disallow: /branch-00/origin
     sha256Short: 'd4404317',
     initiallyIndexed: false,
     unlockedByBranch: 'delta',
-    summary: '四条分支全部打捞完成！揭开陆沉与总站的第一重惊人反转，并补全沈微暗线拼图 #4。',
+    summary: '四条异常路由全部回源完成，暴露了陆沉（ARCHIVE_UNIT_00）与初始归档节点的底层审计记录（4/4）。',
     bodyParagraphs: [
       '【404 自动客服工单 #0412】访客 L.Y. 留言：“请把我的网页注销，我还在里面。” 系统自动回复：“无法注销。当前活跃观测员（正在阅读本页的浏览器）已接替 ARCHIVE_UNIT_00 继续执行路由拼合。”',
-      '【第一重反转 · 审计附表】系统记录显示，总站建立者「陆沉 (ARCHIVE_UNIT_00)」早在最初的 11·14 退潮夜便已被卷入夹缝。你在总站里读到的维护日志，有一半是为了引导下一个活人把四个死去的白汐重新连上线的诱饵。',
-      '【沈微暗线批注 #4/4】最后一段灯塔口令后缀：`17`。四段拼合即终局保全口令——请等到四条子站共振凭证全部归位、进入 Branch-00 原点核心时再使用它，绝不要轻易点击“补全主路由表”。',
+      '【底层审计附表】系统记录显示，档案库建立者「陆沉 (ARCHIVE_UNIT_00)」早在最初的 11·14 退潮夜便已被卷入夹缝。你在站内读到的维护日志，有一半是为了引导下一个活人把四个死去的白汐重新连上线的诱饵。',
+      '【沈微暗线批注 #4/4】最后一段灯塔口令后缀：`17`。四段拼合即为最终保全口令——进入 Branch-00 原点核心时请使用它，绝不要轻易点击“补全主路由表”。',
     ],
     rawHeaders: [
       'HTTP/1.1 404 Still Alive',
@@ -409,8 +409,8 @@ Disallow: /branch-00/origin
     rawHtmlSnippet: `<!-- Branch Delta Salvaged -->
 <!-- WARNING: Do not trust Stage 1+ Keeper Log revisions. -->
 <!-- Shen Wei Seal Fragment [4/4]: 17 -->
-<!-- Combined Truth Protocol: LIGHTHOUSE-0317 -->`,
-    tags: ['分支δ已打捞', '陆沉反转', '暗线拼图4/4'],
+<!-- Combined Seal Protocol: LIGHTHOUSE-0317 -->`,
+    tags: ['δ 网段', '底层审计', '批注 4/4'],
   },
   {
     id: 'SNAP-000',
@@ -423,7 +423,7 @@ Disallow: /branch-00/origin
     sha256Short: '00000317',
     initiallyIndexed: false,
     requiresFullSync: true,
-    summary: '四条平行世界线共振率达 100% 后解密的原点文件：揭示白汐市分裂与协议漂移的全部底层真相。',
+    summary: '四条异常网段同步率达 100% 后解密的原点文件，记录了白汐市零点事件与协议漂移的完整始末。',
     bodyParagraphs: [
       '【原点重构档案 · 完整性 100%】四条分支的共振校准已完成。现在你终于看清了全貌：2004 的大雾老城、2019 的地下静音站、1996 的沉水七房宗谱、以及 2009 的死链幽灵博客，从来不是四个巧合相似的平行宇宙。',
       '它们是白汐市在最初那个 03:17 退潮夜里，为了把“第零访客”困在镜面迷宫中而强行折出的四层隔离壳。林砚、沈微与陆沉，都是在某一次隔离失效时被永远留在了折射面里的见证者。',
@@ -438,6 +438,6 @@ Disallow: /branch-00/origin
     rawHtmlSnippet: `<!-- BRANCH-00 ORIGIN UNLOCKED -->
 <!-- Choose carefully in the Origin Core Terminal. -->
 <!-- If you collected all 4 fragments from Shen Wei (SNAP-101..104), you know the hidden command. -->`,
-    tags: ['BRANCH-00', '100%解锁', '终极真相'],
+    tags: ['BRANCH-00', '零点原点', '完整归档'],
   },
 ];

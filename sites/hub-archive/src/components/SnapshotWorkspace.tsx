@@ -1,5 +1,5 @@
 import React, { useMemo, useRef, useState } from 'react';
-import { Search, Plus, ArrowUpRight, X } from 'lucide-react';
+import { Search, Plus, ArrowUpRight } from 'lucide-react';
 import type { WorldStage } from '@refract/protocol';
 import { HeatTypeText, useSpringIndicator } from '@refract/motion';
 import {
@@ -9,6 +9,7 @@ import {
   type EvidencePhoto,
 } from '../data/snapshots.ts';
 import { ArchivalArtwork, type ArtworkId } from './ArchivalArtwork.tsx';
+import { LightboxModal } from './LightboxModal.tsx';
 import { RefractLogo } from './RefractLogo.tsx';
 import { RippleButton } from './RippleButton.tsx';
 
@@ -492,27 +493,7 @@ export const SnapshotWorkspace: React.FC<SnapshotWorkspaceProps> = ({
         </div>
       </section>
 
-      {lightboxArt && (
-        <div className="apple-lightbox-backdrop" onClick={() => setLightboxArt(null)}>
-          <div className="apple-lightbox-dialog card-pop" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="lightbox-close-btn"
-              onClick={() => setLightboxArt(null)}
-              aria-label="关闭大图"
-            >
-              <X size={18} />
-            </button>
-            <div className="lightbox-svg-stage">
-              <ArchivalArtwork id={lightboxArt.id} />
-            </div>
-            <div className="lightbox-caption">
-              <strong>{lightboxArt.title}</strong>
-              <span>{lightboxArt.caption}</span>
-            </div>
-          </div>
-        </div>
-      )}
+      <LightboxModal art={lightboxArt} onClose={() => setLightboxArt(null)} />
     </div>
   );
 };

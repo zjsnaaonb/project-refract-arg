@@ -967,14 +967,14 @@ export const App: React.FC = () => {
                   {/* Optional Cross-World Echo Token (never required for standalone completion) */}
                   <div className="echo-handoff-box">
                     <div className="echo-handoff-head">
-                      <strong>跨世界观回响凭证（可选彩蛋）</strong>
-                      <span>可携带回总站《白汐折镜》解锁沉水七房补完档案</span>
+                      <strong>档案回执凭证</strong>
+                      <span>可携回《白汐折镜》档案库核验沉水七房补录记录</span>
                     </div>
                     <div className="echo-code-row">
                       <code className="echo-code">{resonanceToken}</code>
                       <button type="button" className="btn-outline-dark" onClick={handleCopyToken}>
                         {copiedToken ? <Check size={14} /> : <Copy size={14} />}
-                        <span>{copiedToken ? '已复制' : '复制回响码'}</span>
+                        <span>{copiedToken ? '已复制' : '复制回执码'}</span>
                       </button>
                       <a
                         className="btn-crimson"
@@ -982,7 +982,7 @@ export const App: React.FC = () => {
                         target="_blank"
                         rel="noreferrer"
                       >
-                        <span>携回响码返回总站</span>
+                        <span>携回执前往白汐折镜</span>
                         <ArrowUpRight size={14} />
                       </a>
                     </div>

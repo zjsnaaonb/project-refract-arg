@@ -21,10 +21,10 @@ interface ResonanceConsoleViewProps {
 }
 
 const BRANCH_COL_HEADERS: Record<SubBranchId, string> = {
-  alpha: '分支 α · 2004',
-  beta: '分支 β · 2019',
-  gamma: '分支 γ · 1996',
-  delta: '分支 δ · 2009',
+  alpha: '2004 · 临港社区',
+  beta: '2019 · 观测站',
+  gamma: '1996 · 县志宗谱',
+  delta: '2009 · 晚安白汐',
 };
 
 const PROD_BRANCH_URLS: Record<string, string | undefined> = {
@@ -46,9 +46,9 @@ function getSubUrl(branch: BranchDefinition): string {
 }
 
 function getStatusLabel(status: BranchDefinition['status']): string {
-  if (status === 'live') return '可独立游玩';
-  if (status === 'in-development') return '独立分支筹备中';
-  return '后续扩展规划';
+  if (status === 'live') return '镜像在线';
+  if (status === 'in-development') return '信号同步中';
+  return '待回源归档';
 }
 
 export const ResonanceConsoleView: React.FC<ResonanceConsoleViewProps> = ({
@@ -74,7 +74,7 @@ export const ResonanceConsoleView: React.FC<ResonanceConsoleViewProps> = ({
     }
 
     if (verifiedSlots.includes(res.slot.slotId)) {
-      setResultMsg({ kind: 'info', text: '该世界观回响彩蛋已收录。', key: Date.now() });
+      setResultMsg({ kind: 'info', text: '该站回执已归档。', key: Date.now() });
       return;
     }
 
@@ -83,7 +83,7 @@ export const ResonanceConsoleView: React.FC<ResonanceConsoleViewProps> = ({
     setTokenInput('');
     setResultMsg({
       kind: 'success',
-      text: `已收录隐藏回响：${res.slot.title}`,
+      text: `回执校验通过：${res.slot.title}`,
       key: Date.now(),
     });
   };
@@ -91,10 +91,10 @@ export const ResonanceConsoleView: React.FC<ResonanceConsoleViewProps> = ({
   return (
     <div className="apple-page-band motion-view-enter">
       <div className="section-inner">
-        {/* Section A: Open 1 + N Independent Sub-ARG Universe Catalog */}
+        {/* Section A: Archived & Intercepted Mirror Sites */}
         <div className="band-header">
-          <h1 className="page-display-title">平行宇宙目录</h1>
-          <span className="band-counter">已收录 {UNIVERSE_SUB_BRANCHES.length} 条独立分支 · 持续扩展</span>
+          <h1 className="page-display-title">异常镜像目录</h1>
+          <span className="band-counter">已捕获 {UNIVERSE_SUB_BRANCHES.length} 处关联站点</span>
         </div>
 
         <div className="universe-branch-grid">
@@ -129,19 +129,19 @@ export const ResonanceConsoleView: React.FC<ResonanceConsoleViewProps> = ({
                     target="_blank"
                     rel="noreferrer"
                   >
-                    独立进入 <ExternalLink size={13} />
+                    访问镜像 <ExternalLink size={13} />
                   </a>
                 ) : (
-                  <span className="route-pending">独立成篇 · 玩法各异</span>
+                  <span className="route-pending">信号同步中</span>
                 )}
               </div>
             </article>
           ))}
         </div>
 
-        {/* Section B: Cross-World Character Alignment Table */}
+        {/* Section B: Cross-Site Person Alignment Table */}
         <section className="apple-compare-section">
-          <h2>跨世界观人物档案</h2>
+          <h2>跨站点人物对照</h2>
           <div className="apple-compare-wrap">
             <table className="apple-compare-table">
               <thead>
@@ -176,7 +176,7 @@ export const ResonanceConsoleView: React.FC<ResonanceConsoleViewProps> = ({
                       if (!unlocked) {
                         return (
                           <td key={bid} className="cell-locked">
-                            待解析
+                            未归档
                           </td>
                         );
                       }
@@ -194,11 +194,13 @@ export const ResonanceConsoleView: React.FC<ResonanceConsoleViewProps> = ({
           </div>
         </section>
 
-        {/* Section C: Optional Cross-Branch Lore Echoes (Purely Optional Easter Eggs) */}
+        {/* Section C: Cross-Site Verification Echoes */}
         <section className="echo-bonus-section">
           <div className="band-header">
-            <h2>世界观彩蛋回响（可选）</h2>
-            <span className="band-counter">不影响总站通关</span>
+            <h2>异站回执校验</h2>
+            <span className="band-counter">
+              已核验 {verifiedSlots.length} / {RESONANCE_SLOT_LIST.length}
+            </span>
           </div>
 
           <form className="apple-lookup-bar apple-lookup-single" onSubmit={handleSubmit}>
@@ -206,11 +208,11 @@ export const ResonanceConsoleView: React.FC<ResonanceConsoleViewProps> = ({
               type="text"
               value={tokenInput}
               onChange={(e) => setTokenInput(e.target.value)}
-              placeholder="回响编码"
+              placeholder="回执编码"
               autoComplete="off"
             />
             <RippleButton type="submit" className="btn-apple-blue">
-              收录回响
+              核验回执
             </RippleButton>
           </form>
 
@@ -239,9 +241,9 @@ export const ResonanceConsoleView: React.FC<ResonanceConsoleViewProps> = ({
                 >
                   <div className="slot-pill-head">
                     <strong>{slot.shortCode}</strong>
-                    {isVerified ? <CheckCircle2 size={17} className="tick-pop" /> : <span>彩蛋</span>}
+                    {isVerified ? <CheckCircle2 size={17} className="tick-pop" /> : <span>未核验</span>}
                   </div>
-                  <div className="slot-pill-name">{slot.title.replace(/^分支 . 回响 · /, '')}</div>
+                  <div className="slot-pill-name">{slot.title}</div>
                   {isVerified && <p className="echo-lore-text">{slot.bonusLore}</p>}
                 </div>
               );

@@ -824,8 +824,8 @@ export const App: React.FC = () => {
                         <div className="ending-panel">
                           <h3>
                             {state.ending === 'publish'
-                              ? '结局一 · 《雾中留声》：已补发至 #40412 六楼'
-                              : '结局二 · 《拉闸静默》：已抹除草稿箱会话'}
+                              ? '回执记录 · 帖文已补发至 #40412 六楼'
+                              : '操作回执 · 已抹除草稿箱会话'}
                           </h3>
                           <p style={{ margin: '0 0 8px' }}>
                             {state.ending === 'publish'
@@ -835,7 +835,7 @@ export const App: React.FC = () => {
 
                           <div className="echo-box">
                             <span>
-                              世界观彩蛋回响编码（可选带回《白汐折镜》总站解锁额外线索）：
+                              档案回执编码（可携回《白汐折镜》档案库核验对照记录）：
                             </span>
                             <div className="echo-row">
                               <span className="echo-pill">{resonanceToken}</span>
@@ -845,10 +845,10 @@ export const App: React.FC = () => {
                                 onClick={() => void handleCopyToken()}
                               >
                                 {copiedToken ? <Check size={13} /> : <Copy size={13} />}
-                                {copiedToken ? '已复制编码' : '复制回响码'}
+                                {copiedToken ? '已复制编码' : '复制回执码'}
                               </button>
                               <a className="bevel-btn-primary" href={handoffUrl}>
-                                携回响码返回白汐折镜 <ArrowUpRight size={13} />
+                                携回执前往白汐折镜 <ArrowUpRight size={13} />
                               </a>
                             </div>
                           </div>

@@ -658,8 +658,8 @@ export const App: React.FC = () => {
                         <div className="transcript-head">
                           <strong>
                             {state.ending === 'flood'
-                              ? '终局一 · 《深井静默》'
-                              : '终局二 · 《潮音街合流》'}
+                              ? '处置回执 · 深井水密闸门已落锁'
+                              : '异常警报 · B3-0412 隔离舱门开启'}
                           </strong>
                           <span className="mono-chip">03:17 SHIFT CLOSED</span>
                         </div>
@@ -672,7 +672,7 @@ export const App: React.FC = () => {
 
                       <div className="echo-handoff-beta">
                         <span>
-                          世界观彩蛋回响编码（可选带回《白汐折镜》总站解锁跨界对照记录）：
+                          观测站回执编码（可携回《白汐折镜》档案库核验对照记录）：
                         </span>
                         <div className="echo-row-beta">
                           <span className="echo-token-pill">{resonanceToken}</span>
@@ -682,10 +682,10 @@ export const App: React.FC = () => {
                             onClick={() => void handleCopyToken()}
                           >
                             {copiedToken ? <Check size={14} /> : <Copy size={14} />}
-                            {copiedToken ? '已复制编码' : '复制回响码'}
+                            {copiedToken ? '已复制编码' : '复制回执码'}
                           </button>
                           <a className="btn-clinical-primary" href={handoffUrl}>
-                            携回响码返回白汐折镜 <ArrowUpRight size={14} />
+                            携回执前往白汐折镜 <ArrowUpRight size={14} />
                           </a>
                         </div>
                       </div>

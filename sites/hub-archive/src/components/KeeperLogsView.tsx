@@ -1,9 +1,10 @@
 import React, { useState } from 'react';
-import { Play, Square, X } from 'lucide-react';
+import { Play, Square } from 'lucide-react';
 import type { WorldStage } from '@refract/protocol';
 import { KEEPER_LOGS } from '../data/logs.ts';
 import { EVIDENCE_PHOTOS } from '../data/snapshots.ts';
 import { ArchivalArtwork } from './ArchivalArtwork.tsx';
+import { LightboxModal } from './LightboxModal.tsx';
 
 interface KeeperLogsViewProps {
   stage: WorldStage;
@@ -38,9 +39,9 @@ export const KeeperLogsView: React.FC<KeeperLogsViewProps> = ({
         {showGuide && (
           <div className="apple-guide-card card-pop">
             <ol>
-              <li>在「快照」中核查版本对比与源码报文，寻找互相冲突的域名和编号。</li>
-              <li>将 4 组域名与校验词填入「路由」即可独立达成 100% 进度，解锁「原点」三大结局。</li>
-              <li>在顶部搜索栏尝试输入 <code>03:17</code> 或核心人名，可发现未索引记录。</li>
+              <li>在「快照」中核查版本对比与源码报文，留意互相冲突的域名和编号。</li>
+              <li>将核对出的 4 组异常域名与校验词填入「路由」执行回源解析；全部对齐后即可访问「原点」。</li>
+              <li>在首页检索栏输入 <code>03:17</code> 或核心人名，可调出尚未编入公开目录的残片。</li>
             </ol>
           </div>
         )}
@@ -124,27 +125,7 @@ export const KeeperLogsView: React.FC<KeeperLogsViewProps> = ({
         </div>
       </div>
 
-      {showArtModal && (
-        <div className="apple-lightbox-backdrop" onClick={() => setShowArtModal(false)}>
-          <div className="apple-lightbox-dialog card-pop" onClick={(e) => e.stopPropagation()}>
-            <button
-              type="button"
-              className="lightbox-close-btn"
-              onClick={() => setShowArtModal(false)}
-              aria-label="关闭大图"
-            >
-              <X size={18} />
-            </button>
-            <div className="lightbox-svg-stage">
-              <ArchivalArtwork id="photo-desk-lchen" />
-            </div>
-            <div className="lightbox-caption">
-              <strong>{deskArt.title}</strong>
-              <span>{deskArt.caption}</span>
-            </div>
-          </div>
-        </div>
-      )}
+      <LightboxModal art={showArtModal ? deskArt : null} onClose={() => setShowArtModal(false)} />
     </div>
   );
 };

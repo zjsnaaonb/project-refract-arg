@@ -87,7 +87,7 @@ export const CANON_ENTITIES: CanonEntity[] = [
     id: 'entity-lu-chen',
     name: '陆沉',
     codename: 'KEEPER-00',
-    sharedTraits: ['爬虫指纹 GreyTideCrawler/0.4', '总站《白汐折镜》建立者'],
+    sharedTraits: ['爬虫指纹 GreyTideCrawler/0.4', '《白汐折镜》建站归档员'],
     summary: '看似来自现实世界、孤身打捞白汐死链的归档员；但深层审计记录揭示他与零点事件的关系远比日志所写更为致命。',
     variants: [
       {
@@ -104,7 +104,7 @@ export const CANON_ENTITIES: CanonEntity[] = [
         role: '幽灵工单审计表里的早期归档编号',
         lastKnownStatus: '系统记录其“已于零点夜完成同步入库”',
         recordRef: 'SNAP-104 / AUDIT-00',
-        note: '若陆沉早已留在夹缝里，是谁一直在帮总站拉取新快照？',
+        note: '若陆沉早已留在夹缝里，是谁一直在帮档案库拉取新快照？',
       },
     ],
   },

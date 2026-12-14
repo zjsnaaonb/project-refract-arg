@@ -296,13 +296,13 @@ export const App: React.FC = () => {
           verifiedResonanceSlots: [...prev.verifiedResonanceSlots, slotId],
         },
         {
-          source: '回响',
-          message: `收录世界观彩蛋 ${token}（${slot.title}）`,
+          source: '回执',
+          message: `核验异站回执 ${token}（${slot.title}）`,
           level: 'anomaly',
         },
       );
     });
-    setToastBanner(`已收录世界观回响：${slot.title}`);
+    setToastBanner(`已归档异站回执：${slot.title}`);
   };
 
   const handleTriggerEnding = (ending: EndingId) => {
@@ -420,7 +420,7 @@ export const App: React.FC = () => {
                   setActiveNav('resonance');
                 }}
               >
-                宇宙
+                镜像
               </button>
               <button
                 type="button"

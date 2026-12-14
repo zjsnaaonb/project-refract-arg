@@ -1055,6 +1055,7 @@ textarea {
   position: fixed;
   inset: 0;
   z-index: 60;
+  overflow-y: auto;
   background: rgba(15, 15, 18, 0.72);
   backdrop-filter: blur(18px);
   -webkit-backdrop-filter: blur(18px);
@@ -1067,8 +1068,9 @@ textarea {
 
 .apple-lightbox-dialog {
   position: relative;
+  margin: auto;
   max-width: 960px;
-  width: 100%;
+  width: min(960px, calc((100dvh - 140px) * 1200 / 640), 100%);
   background: var(--bg-white);
   border-radius: 24px;
   overflow: hidden;
@@ -1087,6 +1089,7 @@ textarea {
   position: absolute;
   top: 14px;
   right: 14px;
+  z-index: 2;
   width: 36px;
   height: 36px;
   border-radius: 50%;
@@ -1862,7 +1865,7 @@ textarea {
 }
 
 .motion-view-enter {
-  animation: view-arrive 0.38s var(--ease-expo-out) both;
+  animation: view-arrive 0.38s var(--ease-expo-out) backwards;
 }
 
 @keyframes view-arrive {
@@ -1872,7 +1875,7 @@ textarea {
   }
   to {
     opacity: 1;
-    transform: translateY(0);
+    transform: none;
   }
 }
 

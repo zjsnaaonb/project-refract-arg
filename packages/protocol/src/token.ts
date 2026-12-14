@@ -75,7 +75,7 @@ export function verifyResonanceToken(rawInput: string): TokenVerificationResult 
   if (!match) {
     return {
       valid: false,
-      reason: '格式无效。共振凭证格式应为 RF-XX-XXXX-XXXX（例如从各平行分支提取的校验串）。',
+      reason: '回执格式无效，应为 RF-XX-XXXX-XXXX。',
     };
   }
 
@@ -92,7 +92,7 @@ export function verifyResonanceToken(rawInput: string): TokenVerificationResult 
   if (providedSig !== expectedSig) {
     return {
       valid: false,
-      reason: '校验签名不匹配：该数据包可能已损坏或并非由对应平行分支签发。',
+      reason: '校验签名不匹配：该回执凭证已损坏或并非由对应镜像站签发。',
     };
   }
 

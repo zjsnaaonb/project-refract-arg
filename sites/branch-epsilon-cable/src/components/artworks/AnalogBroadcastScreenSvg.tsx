@@ -1,5 +1,7 @@
 import React, { useId, useMemo } from 'react';
 import type { CableChannelId } from '../../state/epsilonState.ts';
+import tunerClearImg from '../../assets/artworks/epsilon-tuner-clear.webp';
+import tunerFigureImg from '../../assets/artworks/epsilon-tuner-figure.webp';
 
 interface Props {
   channel: CableChannelId;
@@ -261,57 +263,26 @@ export const AnalogBroadcastScreenSvg: React.FC<Props> = ({
 
       {channel === 'TUNER' && (
         <g>
-          {/* Analog VHF Low-Band Tuner Feed: Static clears into eerie 1999 Breakwater Lighthouse feed at 40.4317 MHz */}
-          <rect width="800" height="520" fill="#16191e" />
-          <g opacity={0.12 + clarity01 * 0.88}>
-            {/* Monochrome foggy sky & dark horizon */}
-            <rect width="800" height="316" fill="#2d343d" />
-            <rect y="316" width="800" height="204" fill="#12161b" />
-            {/* Dense fog layers */}
-            <ellipse cx="400" cy="276" rx="430" ry="74" fill="#aeb7c0" fillOpacity="0.22" />
-            <ellipse cx="260" cy="316" rx="340" ry="52" fill="#c7cfd6" fillOpacity="0.18" />
-
-            {/* 7th Breakwater Concrete Pier perspective */}
-            <polygon points="80,520 342,320 468,320 740,520" fill="#23282e" stroke="#5b636d" strokeWidth="1.2" />
-            <line x1="212" y1="420" x2="588" y2="420" stroke="#474f58" strokeWidth="1" strokeDasharray="8 6" />
-
-            {/* Old Lighthouse Tower centered in mist */}
-            <path d="M 382 322 L 390 144 L 414 144 L 422 322 Z" fill="#cfd6dc" fillOpacity="0.72" />
-            <rect x="386" y="138" width="32" height="7" fill="#181c20" />
-            <rect x="392" y="118" width="20" height="20" fill="#ffffff" fillOpacity={lockedGhost ? 0.92 : 0.4} />
-            <path d="M 388 118 L 402 102 L 416 118 Z" fill="#181c20" />
-            {/* Eerie motionless raincoat figure standing at breakwater base with cast shadow */}
-            <g opacity={clarity01 > 0.72 ? 0.92 : 0.14}>
-              {/* Wet concrete cast shadow stretching across breakwater */}
-              <polygon points="442,326 458,326 492,340 462,340" fill="#090c10" fillOpacity="0.62" />
-              {/* Sculpted coastal trenchcoat silhouette with turned collar and shadowed hood */}
-              <path
-                d="M 449.5 268 C 446 268.2 444.4 271 445 274.8 C 445.5 277.6 446.6 279 445.8 280.4 C 443.4 281.6 441.2 284.2 440.6 288.5 L 439.2 308 L 441.6 312 L 440.8 325.5 L 448.6 325.5 L 449.8 313.5 L 451.2 325.5 L 458.8 325.5 L 457.6 311.5 L 460.2 307.5 L 458.8 288.2 C 458 284 455.8 281.4 453.4 280.2 C 452.6 278.8 453.8 277.4 454.2 274.6 C 454.6 270.8 453 268.2 449.5 268 Z"
-                fill="#0b0e12"
-              />
-              {/* Subtle fog rim highlight along left shoulder & coat hem */}
-              <path
-                d="M 445.2 271 C 444.8 274.2 445.6 277.8 446 279.8 C 443 281.8 441.4 285.2 440.8 290 L 439.8 307"
-                fill="none"
-                stroke="#8e9aa6"
-                strokeOpacity="0.45"
-                strokeWidth="0.9"
-              />
-            </g>
-
-            {/* Water reflections */}
-            {Array.from({ length: 18 }, (_, i) => (
-              <line
-                key={i}
-                x1={110 + (i % 6) * 104}
-                y1={336 + i * 9}
-                x2={170 + (i % 6) * 104}
-                y2={336 + i * 9}
-                stroke="#d6dde3"
-                strokeOpacity="0.22"
-                strokeWidth="1.1"
-              />
-            ))}
+          {/* Analog VHF Low-Band Tuner Feed: Static clears into 2D smooth 1999 Breakwater Lighthouse feed at 40.4317 MHz */}
+          <rect width="800" height="520" fill="#0e1319" />
+          <g opacity={0.14 + clarity01 * 0.86}>
+            <image
+              href={tunerClearImg}
+              x="0"
+              y="0"
+              width="800"
+              height="520"
+              preserveAspectRatio="xMidYMid slice"
+            />
+            <image
+              href={tunerFigureImg}
+              x="0"
+              y="0"
+              width="800"
+              height="520"
+              preserveAspectRatio="xMidYMid slice"
+              opacity={clarity01 > 0.72 || lockedGhost ? 1 : 0}
+            />
 
             {/* 1999 Camcorder / CCTV monochrome OSD overlay */}
             <text x="48" y="72" fill="#e6ecf2" fontSize="19" fontFamily="Geist Mono, monospace" fontWeight="700">
@@ -321,9 +292,12 @@ export const AnalogBroadcastScreenSvg: React.FC<Props> = ({
               1999-11-14  03:17:00  CHAOYIN-BREAKWATER-07
             </text>
             {lockedGhost && (
-              <text x="400" y="438" textAnchor="middle" fill="#ffd9d9" fontSize="20" fontWeight="700" fontFamily="Noto Sans SC, sans-serif">
-                「不要应门 · 反相静默见图文 P404」
-              </text>
+              <g>
+                <rect x="196" y="410" width="408" height="38" rx="4" fill="#090d12" fillOpacity="0.62" />
+                <text x="400" y="436" textAnchor="middle" fill="#ffd9d9" fontSize="20" fontWeight="700" fontFamily="Noto Sans SC, sans-serif">
+                  「不要应门 · 反相静默见图文 P404」
+                </text>
+              </g>
             )}
           </g>
 
