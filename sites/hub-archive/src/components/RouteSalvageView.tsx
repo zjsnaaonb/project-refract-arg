@@ -11,10 +11,23 @@ interface RouteSalvageViewProps {
   onJumpToSnapshot: (snapshotId: string) => void;
 }
 
+const PROD_BRANCH_URLS: Record<string, string | undefined> = {
+  VITE_URL_HUB: import.meta.env.VITE_URL_HUB as string | undefined,
+  VITE_URL_ALPHA: import.meta.env.VITE_URL_ALPHA as string | undefined,
+  VITE_URL_BETA: import.meta.env.VITE_URL_BETA as string | undefined,
+  VITE_URL_GAMMA: import.meta.env.VITE_URL_GAMMA as string | undefined,
+  VITE_URL_DELTA: import.meta.env.VITE_URL_DELTA as string | undefined,
+  VITE_URL_EPSILON: import.meta.env.VITE_URL_EPSILON as string | undefined,
+  VITE_URL_ZETA: import.meta.env.VITE_URL_ZETA as string | undefined,
+};
+
 function getBranchLaunchUrl(branchId: SubBranchId): string {
   const meta = BRANCHES[branchId]!;
-  const envVal = (import.meta.env as Record<string, string | undefined>)[meta.prodEnvKey];
-  return envVal || meta.devUrl;
+  return (
+    PROD_BRANCH_URLS[meta.prodEnvKey] ||
+    (import.meta.env as Record<string, string | undefined>)[meta.prodEnvKey] ||
+    meta.devUrl
+  );
 }
 
 export const RouteSalvageView: React.FC<RouteSalvageViewProps> = ({

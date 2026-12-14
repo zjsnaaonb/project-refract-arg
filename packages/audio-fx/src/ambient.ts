@@ -72,7 +72,20 @@ export class ArchiveAudioEngine {
   private gestureAttached = false;
 
   constructor(opts?: ArchiveAudioOptions) {
-    this.basePath = (opts?.basePath ?? '/audio').replace(/\/+$/, '');
+    if (opts?.basePath) {
+      this.basePath = opts.basePath.replace(/\/+$/, '');
+    } else if (typeof document !== 'undefined' && document.baseURI) {
+      try {
+        const base = document.baseURI.endsWith('/')
+          ? document.baseURI
+          : document.baseURI.replace(/[^/]*$/, '');
+        this.basePath = new URL('audio', base).pathname.replace(/\/+$/, '');
+      } catch {
+        this.basePath = '/audio';
+      }
+    } else {
+      this.basePath = '/audio';
+    }
   }
 
   private getLiveContext(): AudioContext | null {

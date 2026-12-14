@@ -9,7 +9,7 @@ export type JumpscareKind = 'glass-face' | 'airlock-breach' | 'frequency-phantom
  * and diegetic Mandarin voice recordings. Strictly honors muted & reducedIntensity.
  */
 export class StationAudioEngine {
-  private readonly base = new ArchiveAudioEngine();
+  private readonly base = new ArchiveAudioEngine({ basePath: `${import.meta.env.BASE_URL}audio` });
   private muted = false;
   private reducedIntensity = false;
 

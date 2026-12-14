@@ -4,6 +4,16 @@
 
 每个站点均是风格与玩法截然不同的独立网页：玩家可以只玩单个站点并 100% 通关；也可以跨站追踪同一批人物与时间锚点，收集可选的跨界回响编码拼出更深层真相。
 
+## 在线直达（GitHub Pages）
+
+- **总站 · 白汐折镜**：https://zjsnaaonb.github.io/project-refract-arg/
+- **分支 α · 白汐热线 (2004)**：https://zjsnaaonb.github.io/project-refract-arg/alpha/
+- **分支 β · 第七潮汐观测站 (2019)**：https://zjsnaaonb.github.io/project-refract-arg/beta/
+- **分支 γ · 白汐地方志与宗谱库 (1996/2012)**：https://zjsnaaonb.github.io/project-refract-arg/gamma/
+- **分支 δ · 『晚安白汐』& 404 工单 (2009)**：https://zjsnaaonb.github.io/project-refract-arg/delta/
+- **分支 ε · 白汐有线电视 (1999)**：https://zjsnaaonb.github.io/project-refract-arg/epsilon/
+- **分支 ζ · 潮港旧货与法拍遗物网 (2014)**：https://zjsnaaonb.github.io/project-refract-arg/zeta/
+
 ## 站点矩阵
 
 | 站点 | 独立定位 | 年代与视觉风格 | 核心玩法 | 本地端口 |

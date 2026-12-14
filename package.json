@@ -27,6 +27,7 @@
     "build:zeta": "pnpm --filter @refract/branch-zeta build",
     "preview:zeta": "pnpm --filter @refract/branch-zeta preview",
     "build:all": "pnpm build:hub && pnpm build:alpha && pnpm build:beta && pnpm build:gamma && pnpm build:delta && pnpm build:epsilon && pnpm build:zeta",
+    "build:pages": "node tools/build-pages.mjs",
     "canon:verify": "tsx packages/canon/src/verify.ts",
     "protocol:verify": "tsx packages/protocol/src/verify.ts",
     "typecheck": "pnpm -r typecheck"

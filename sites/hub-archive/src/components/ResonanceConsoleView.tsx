@@ -27,9 +27,22 @@ const BRANCH_COL_HEADERS: Record<SubBranchId, string> = {
   delta: '分支 δ · 2009',
 };
 
+const PROD_BRANCH_URLS: Record<string, string | undefined> = {
+  VITE_URL_HUB: import.meta.env.VITE_URL_HUB as string | undefined,
+  VITE_URL_ALPHA: import.meta.env.VITE_URL_ALPHA as string | undefined,
+  VITE_URL_BETA: import.meta.env.VITE_URL_BETA as string | undefined,
+  VITE_URL_GAMMA: import.meta.env.VITE_URL_GAMMA as string | undefined,
+  VITE_URL_DELTA: import.meta.env.VITE_URL_DELTA as string | undefined,
+  VITE_URL_EPSILON: import.meta.env.VITE_URL_EPSILON as string | undefined,
+  VITE_URL_ZETA: import.meta.env.VITE_URL_ZETA as string | undefined,
+};
+
 function getSubUrl(branch: BranchDefinition): string {
-  const envVal = (import.meta.env as Record<string, string | undefined>)[branch.prodEnvKey];
-  return envVal || branch.devUrl;
+  return (
+    PROD_BRANCH_URLS[branch.prodEnvKey] ||
+    (import.meta.env as Record<string, string | undefined>)[branch.prodEnvKey] ||
+    branch.devUrl
+  );
 }
 
 function getStatusLabel(status: BranchDefinition['status']): string {

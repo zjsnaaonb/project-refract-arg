@@ -102,7 +102,7 @@ export const App: React.FC = () => {
   };
 
   useEffect(() => {
-    audioRef.current = new ArchiveAudioEngine();
+    audioRef.current = new ArchiveAudioEngine({ basePath: `${import.meta.env.BASE_URL}audio` });
     return () => {
       audioRef.current?.dispose();
       audioRef.current = null;
