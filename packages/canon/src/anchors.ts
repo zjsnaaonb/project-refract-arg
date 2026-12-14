@@ -112,6 +112,26 @@ export const RESONANCE_SLOTS: Record<ResonanceSlotId, ResonanceSlotSpec> = {
     bonusLore:
       '【跨世界观彩蛋 · δ】工单系统底层日志：陆沉离开前把总站源码镜像了一份到公共网段，以便每个误入白汐分支的人最终都能找到彼此世界观的拼图。',
   },
+  'SLOT-EPSILON': {
+    slotId: 'SLOT-EPSILON',
+    branchId: 'epsilon',
+    shortCode: 'E5',
+    eventId: 'EPSILON_CARRIER_SILENCED',
+    title: '分支 ε 回响 · 1999 午夜有线插播',
+    diegeticSource: '《白汐有线电视 1999》反相静默回执',
+    bonusLore:
+      '【跨世界观彩蛋 · ε】广电六层播控日志附页：1999-11-14 凌晨的 40.4317 MHz 倒灌载波中，隐约叠加了五年后白汐热线拨号猫的握手声。',
+  },
+  'SLOT-ZETA': {
+    slotId: 'SLOT-ZETA',
+    branchId: 'zeta',
+    shortCode: 'Z6',
+    eventId: 'ZETA_ESTATE_SEALED',
+    title: '分支 ζ 回响 · 2014 法拍遗物退件单',
+    diegeticSource: '《潮港法拍遗物网 2014》海事铅封回执',
+    bonusLore:
+      '【跨世界观彩蛋 · ζ】海事封存库入库备注：退回的四件遗物称重比 1996 年登记时多出 44 克——打开表背发现里面夹着一张被海水泡软的潮音街旧纸条。',
+  },
 };
 
 export const RESONANCE_SLOT_LIST: ResonanceSlotSpec[] = Object.values(RESONANCE_SLOTS);

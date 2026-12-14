@@ -38,6 +38,10 @@ RAW_DIR = Path(__file__).resolve().parent / "raw"
 HUB_AUDIO = ROOT_DIR / "sites" / "hub-archive" / "public" / "audio"
 ALPHA_AUDIO = ROOT_DIR / "sites" / "branch-alpha-bbs" / "public" / "audio"
 BETA_AUDIO = ROOT_DIR / "sites" / "branch-beta-station" / "public" / "audio"
+GAMMA_AUDIO = ROOT_DIR / "sites" / "branch-gamma-chronicle" / "public" / "audio"
+DELTA_AUDIO = ROOT_DIR / "sites" / "branch-delta-blog" / "public" / "audio"
+EPSILON_AUDIO = ROOT_DIR / "sites" / "branch-epsilon-cable" / "public" / "audio"
+ZETA_AUDIO = ROOT_DIR / "sites" / "branch-zeta-auction" / "public" / "audio"
 
 SR_HI = 44100
 SR_LO = 24000
@@ -521,6 +525,83 @@ def fx_voice_memo_lchen(voice: np.ndarray, sr: int, ir_wet: np.ndarray) -> np.nd
     return fade_edges(normalize_rms(mixed, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.04, 0.20)
 
 
+def fx_archive_scanner_gamma(voice: np.ndarray, sr: int, ir_wet: np.ndarray) -> np.ndarray:
+    """2012 county archive room late-night recorder + subtle flatbed scanner stepper hum."""
+    v = trim_silence(voice, sr, thresh_db=-56.0, pad_s=0.35)
+    v = compress_speech(v, sr, thresh_db=-24.0, ratio=3.2)
+    v = butter_filter(v, sr, "band", (170.0, 4800.0), order=3)
+    v_st = convolve_ir(np.column_stack([v, v * 0.98]), ir_wet, wet_mix=0.20)
+    n = len(v_st)
+    t = np.arange(n) / sr
+    # Quiet flatbed scanner carriage motor whine + cool archive air
+    motor = (
+        np.sin(2.0 * np.pi * 112.0 * t) * 0.018
+        + np.sin(2.0 * np.pi * 336.0 * t) * 0.008 * (0.5 + 0.5 * np.sin(2.0 * np.pi * 0.45 * t))
+    )
+    air = butter_filter(pink_noise(n), sr, "band", (140.0, 1400.0), order=2) * 0.02
+    mixed = v_st * 1.12 + np.column_stack([motor + air, motor * 0.9 + air * 0.95])
+    return fade_edges(normalize_rms(mixed, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.04, 0.20)
+
+
+def fx_blog_mic_delta(voice: np.ndarray, sr: int, ir_wet: np.ndarray) -> np.ndarray:
+    """2009 desktop electret microphone voice blog recording + rain on apartment window."""
+    v = trim_silence(voice, sr, thresh_db=-56.0, pad_s=0.35)
+    v = compress_speech(v, sr, thresh_db=-24.0, ratio=3.4)
+    v = butter_filter(v, sr, "band", (180.0, 5200.0), order=3)
+    v_st = convolve_ir(np.column_stack([v, v * 0.97]), ir_wet, wet_mix=0.12)
+    n = len(v_st)
+    t = np.arange(n) / sr
+    pc_fan = np.sin(2.0 * np.pi * 100.0 * t) * 0.014 + butter_filter(pink_noise(n), sr, "band", (220.0, 2600.0), order=2) * 0.022
+    mixed = v_st * 1.14 + np.column_stack([pc_fan, pc_fan * 0.95])
+    return fade_edges(normalize_rms(mixed, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.03, 0.18)
+
+
+def fx_ebs_broadcast_epsilon(voice: np.ndarray, sr: int, ir_wet: np.ndarray) -> np.ndarray:
+    """1999 analog cable TV emergency broadcast: 1kHz dual attention beep + VHF FM static & tape flutter."""
+    v = trim_silence(voice, sr, thresh_db=-54.0, pad_s=0.35)
+    v = compress_speech(v, sr, thresh_db=-24.0, ratio=3.6)
+    v_rf = butter_filter(v, sr, "band", (290.0, 3400.0), order=4)
+    v_rf = np.tanh(v_rf * 1.75) * 0.68
+
+    # 1999 EBS 1000Hz + 853Hz brief broadcast attention alert intro
+    n_beep = int(sr * 0.42)
+    tb = np.arange(n_beep) / sr
+    beep = (np.sin(2.0 * np.pi * 960.0 * tb) * 0.16 + np.sin(2.0 * np.pi * 853.0 * tb) * 0.14) * np.sin(np.pi * tb / 0.42)
+    core = np.concatenate([beep, np.zeros(int(sr * 0.18)), v_rf, np.zeros(int(sr * 0.16)), beep * 0.7])
+    n = len(core)
+    t = np.arange(n) / sr
+    hiss = butter_filter(pink_noise(n), sr, "band", (380.0, 4600.0), order=2) * 0.032
+    carrier = np.sin(2.0 * np.pi * 50.0 * t) * 0.022 + np.sin(2.0 * np.pi * 40.43 * t) * 0.026
+    mono = core + hiss + carrier
+    stereo = convolve_ir(np.column_stack([mono, mono * 0.96]), ir_wet, wet_mix=0.14)
+    return fade_edges(normalize_rms(stereo, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.02, 0.12)
+
+
+def fx_tdk_cassette_zeta(voice: np.ndarray, sr: int, _ir_wet: np.ndarray) -> np.ndarray:
+    """2004 TDK Type-I cassette tape deck playback: mechanical play click + ferric tape hiss + subtle wow."""
+    v = trim_silence(voice, sr, thresh_db=-54.0, pad_s=0.35)
+    v = compress_speech(v, sr, thresh_db=-24.0, ratio=3.3)
+    v_tape = butter_filter(v, sr, "band", (160.0, 4400.0), order=3)
+    v_tape = np.tanh(v_tape * 1.35) * 0.78
+
+    n_click = int(sr * 0.075)
+    tc = np.arange(n_click) / sr
+    play_click = (
+        butter_filter(RNG.standard_normal(n_click), sr, "band", (320.0, 3200.0), order=2)
+        * np.exp(-tc / 0.012)
+        * 0.55
+    )
+    core = np.concatenate([play_click, np.zeros(int(sr * 0.22)), v_tape, np.zeros(int(sr * 0.16)), play_click * 0.7])
+    n = len(core)
+    t = np.arange(n) / sr
+    tape_hiss = butter_filter(pink_noise(n), sr, "band", (800.0, 6200.0), order=2) * 0.036
+    motor_hum = np.sin(2.0 * np.pi * 60.0 * t) * 0.015
+    surf = butter_filter(pink_noise(n), sr, "low", 240.0, order=2) * (0.022 + 0.018 * np.sin(2.0 * np.pi * 0.16 * t))
+    mono = core + tape_hiss + motor_hum + surf
+    stereo = np.column_stack([mono, mono * 0.98])
+    return fade_edges(normalize_rms(stereo, target_dbfs=-16.0, peak_ceil_db=-1.5), sr, 0.015, 0.12)
+
+
 VOICE_SPECS = [
     VoiceSpec(
         id="voice-sw1114-404317",
@@ -575,6 +656,70 @@ VOICE_SPECS = [
         ),
         post_fx=fx_voice_memo_lchen,
     ),
+    VoiceSpec(
+        id="voice-gamma-shenwei",
+        out_path=GAMMA_AUDIO / "voice-gamma-shenwei.mp3",
+        voice="Kore",
+        style=(
+            "Hushed, uneasy young Mandarin Chinese female archivist recording a secret midnight memo "
+            "inside a silent county archive office, deliberate cadence, quiet dread"
+        ),
+        text=(
+            "二零一二年六月十九日凌晨三点十七分，地方志办档案室。"
+            "扫描仪明明断电了，刚才自己吐出第八遍招潮志……"
+            "第七房那一栏被朱砂划掉的名字下面，压着林砚的签印。"
+            "后来调卷的人听好：千万别连查七房三遍，把库区舆图的水位退到三点十七分，照碑阴那四个字封灯。"
+        ),
+        post_fx=fx_archive_scanner_gamma,
+    ),
+    VoiceSpec(
+        id="voice-delta-shenwei",
+        out_path=DELTA_AUDIO / "voice-delta-shenwei.mp3",
+        voice="Kore",
+        style=(
+            "Intimate, slightly breathless young Mandarin Chinese female blogger speaking softly "
+            "late at night into a desktop microphone, melancholic yet urgent warning"
+        ),
+        text=(
+            "二零零九年十一月十四日，凌晨三点十七分，晚安白汐最后一次语音更新。"
+            "域名明天就要过期了，但我把草稿路径留在了缓存夹缝里。"
+            "如果那个四零四自动客服开始报你的屏幕分辨率，千万别点接替会话……"
+            "查清楚回环地址和归档编号，再用灯塔口令把自己重定向出来。"
+        ),
+        post_fx=fx_blog_mic_delta,
+    ),
+    VoiceSpec(
+        id="voice-epsilon-broadcast",
+        out_path=EPSILON_AUDIO / "voice-epsilon-broadcast.mp3",
+        voice="Charon",
+        style=(
+            "Grave, formal yet strained 1999 Mandarin Chinese emergency radio announcer speaking "
+            "slowly through an analog broadcast console during a midnight fog crisis"
+        ),
+        text=(
+            "白汐市应急广播插播，现在时间一九九九年十一月十四日凌晨三点十七分。"
+            "四十点四三一七兆赫非标载波已接入同轴干线。"
+            "请潮音街四十四号附近居民立即关闭电视机，不要直视测试卡中心，不要回应敲门声……"
+            "播控室如有人值守，请立即执行反相静默覆写。"
+        ),
+        post_fx=fx_ebs_broadcast_epsilon,
+    ),
+    VoiceSpec(
+        id="voice-zeta-cassette",
+        out_path=ZETA_AUDIO / "voice-zeta-cassette.mp3",
+        voice="Kore",
+        style=(
+            "Urgent, slightly muffled young Mandarin Chinese female voice recorded on an old cassette tape, "
+            "steady warning tone with subtle tension"
+        ),
+        text=(
+            "这里是沈微，工号 SW 1114。如果你在二手网站听见这盘磁带，"
+            "说明装在 B3 0412 号箱里的遗物还是流出来了。"
+            "千万别拍下它们，那块停在三点十七分的表会沿着物流单自己找新买家。"
+            "去查退货运单，把仓储封条核销码提交到托管封存处，原箱退回老灯塔库房。"
+        ),
+        post_fx=fx_tdk_cassette_zeta,
+    ),
 ]
 
 
@@ -623,6 +768,34 @@ AMBIENT_SPECS = [
         ),
         lowpass_hz=3200.0,
         sub_layer_hz=40.43,
+    ),
+    AmbientSpec(
+        id="ambience-gamma",
+        out_path=GAMMA_AUDIO / "ambience.mp3",
+        prompt="Silent county archive room beside a deep mountain reservoir at 03:17",
+        lowpass_hz=2600.0,
+        sub_layer_hz=44.0,
+    ),
+    AmbientSpec(
+        id="ambience-delta",
+        out_path=DELTA_AUDIO / "ambience.mp3",
+        prompt="2009 coastal apartment rain on window glass with soft late-night room hum",
+        lowpass_hz=3400.0,
+        sub_layer_hz=50.0,
+    ),
+    AmbientSpec(
+        id="ambience-epsilon",
+        out_path=EPSILON_AUDIO / "ambience.mp3",
+        prompt="1999 analog cable TV broadcast master control room CRT hum and distant carrier static",
+        lowpass_hz=3200.0,
+        sub_layer_hz=50.0,
+    ),
+    AmbientSpec(
+        id="ambience-zeta",
+        out_path=ZETA_AUDIO / "ambience.mp3",
+        prompt="Quiet 2014 port warehouse storage room with distant sea mist and faint clockroom stillness",
+        lowpass_hz=2800.0,
+        sub_layer_hz=46.0,
     ),
 ]
 
@@ -764,6 +937,78 @@ def synth_beta_ambient_loop(ir_wet: np.ndarray) -> np.ndarray:
     stereo = np.column_stack([deep_water_l + sub_carrier + corridor_air, deep_water_r + sub_carrier * 0.96 - corridor_air * 0.8]) + rev_layer
     looped = make_seamless_loop(stereo, sr, crossfade_s=fade_s, trim_edge_s=0.0)
     return normalize_rms(looped, target_dbfs=-19.0, peak_ceil_db=-3.0)
+
+
+def synth_gamma_ambient_loop(ir_wet: np.ndarray) -> np.ndarray:
+    """1996/2012 submerged reservoir valley wind + quiet county archive room + distant bronze temple bell undertone."""
+    sr = SR_HI
+    dur_s = 24.0
+    fade_s = 2.4
+    n = int(sr * (dur_s + fade_s))
+    t = np.arange(n) / sr
+    reservoir = butter_filter(pink_noise(n), sr, "band", (55.0, 340.0), order=2) * (0.14 + 0.06 * np.sin(2.0 * np.pi * 0.08 * t))
+    room = butter_filter(pink_noise(n), sr, "band", (220.0, 1200.0), order=2) * 0.018
+    bell = np.zeros(n, dtype=np.float64)
+    for center_s in (6.5, 18.2):
+        env = np.exp(-((t - center_s) ** 2) / (2.0 * 1.7 ** 2))
+        bell += (0.6 * np.sin(2.0 * np.pi * 88.0 * t) + 0.25 * np.sin(2.0 * np.pi * 176.2 * t)) * env * 0.042
+    rev = convolve_ir(np.column_stack([bell, bell * 0.92]), ir_wet, wet_mix=0.52)
+    stereo = np.column_stack([reservoir + room, np.roll(reservoir, 140) + room * 0.9]) + rev
+    return normalize_rms(make_seamless_loop(stereo, sr, crossfade_s=fade_s, trim_edge_s=0.0), target_dbfs=-20.0, peak_ceil_db=-3.0)
+
+
+def synth_delta_ambient_loop(ir_wet: np.ndarray) -> np.ndarray:
+    """2009 midnight coastal rain against apartment window glass + soft PC desktop fan hum."""
+    sr = SR_HI
+    dur_s = 24.0
+    fade_s = 2.4
+    n = int(sr * (dur_s + fade_s))
+    t = np.arange(n) / sr
+    rain_l = butter_filter(pink_noise(n), sr, "band", (380.0, 3600.0), order=2) * 0.055
+    rain_r = butter_filter(pink_noise(n), sr, "band", (420.0, 3500.0), order=2) * 0.052
+    hum = np.sin(2.0 * np.pi * 50.0 * t) * 0.02 + np.sin(2.0 * np.pi * 100.0 * t) * 0.012
+    foghorn = np.exp(-((t - 12.0) ** 2) / (2.0 * 1.8 ** 2)) * np.sin(2.0 * np.pi * 73.4 * t) * 0.036
+    stereo = convolve_ir(np.column_stack([rain_l + hum + foghorn, rain_r + hum * 0.96 + foghorn * 0.9]), ir_wet, wet_mix=0.14)
+    return normalize_rms(make_seamless_loop(stereo, sr, crossfade_s=fade_s, trim_edge_s=0.0), target_dbfs=-20.0, peak_ceil_db=-3.0)
+
+
+def synth_epsilon_ambient_loop(ir_wet: np.ndarray) -> np.ndarray:
+    """1999 broadcast control room: 50Hz CRT flyback undertone + coaxial noise floor + distant 40.43Hz hum."""
+    sr = SR_HI
+    dur_s = 24.0
+    fade_s = 2.4
+    n = int(sr * (dur_s + fade_s))
+    t = np.arange(n) / sr
+    crt = (
+        np.sin(2.0 * np.pi * 50.0 * t) * 0.032
+        + np.sin(2.0 * np.pi * 100.0 * t) * 0.018
+        + np.sin(2.0 * np.pi * 40.43 * t) * 0.025
+    )
+    hiss_l = butter_filter(pink_noise(n), sr, "band", (400.0, 4200.0), order=2) * 0.028
+    hiss_r = butter_filter(pink_noise(n), sr, "band", (450.0, 4000.0), order=2) * 0.026
+    stereo = convolve_ir(np.column_stack([crt + hiss_l, crt * 0.96 + hiss_r]), ir_wet, wet_mix=0.18)
+    return normalize_rms(make_seamless_loop(stereo, sr, crossfade_s=fade_s, trim_edge_s=0.0), target_dbfs=-19.5, peak_ceil_db=-3.0)
+
+
+def synth_zeta_ambient_loop(ir_wet: np.ndarray) -> np.ndarray:
+    """2014 port warehouse storage room: muffled harbor fog waves + faint dry watch room stillness."""
+    sr = SR_HI
+    dur_s = 24.0
+    fade_s = 2.4
+    n = int(sr * (dur_s + fade_s))
+    t = np.arange(n) / sr
+    harbor = butter_filter(pink_noise(n), sr, "band", (65.0, 480.0), order=2) * (0.12 + 0.07 * np.sin(2.0 * np.pi * 0.11 * t))
+    air = butter_filter(pink_noise(n), sr, "band", (260.0, 1800.0), order=2) * 0.016
+    # Subtle mechanical watch balance ticks that pause halfway through
+    ticks = np.zeros(n, dtype=np.float64)
+    for k in range(36):
+        dt_s = 1.0 + k * 0.25
+        idx = int(dt_s * sr)
+        m = min(n - idx, int(0.014 * sr))
+        tt = np.arange(m) / sr
+        ticks[idx : idx + m] += np.sin(2.0 * np.pi * 2400.0 * tt) * np.exp(-tt / 0.0025) * 0.028
+    stereo = convolve_ir(np.column_stack([harbor + air + ticks, np.roll(harbor, 120) + air * 0.92 + ticks * 0.85]), ir_wet, wet_mix=0.22)
+    return normalize_rms(make_seamless_loop(stereo, sr, crossfade_s=fade_s, trim_edge_s=0.0), target_dbfs=-20.0, peak_ceil_db=-3.0)
 
 
 # ───────────────────────── 4. Physical-Modeling Jumpscares & Static ─────────────────────────
@@ -948,7 +1193,7 @@ def synth_foley_bank(ir_browser: np.ndarray) -> None:
         write_wav_pcm16(folder / name, fade_edges(normalize_peak(wave_arr, -3.5), sr, 0.002, 0.012), sr)
 
     # Copy shared browser room IRs
-    for folder in (HUB_AUDIO, ALPHA_AUDIO, BETA_AUDIO):
+    for folder in (HUB_AUDIO, ALPHA_AUDIO, BETA_AUDIO, GAMMA_AUDIO, DELTA_AUDIO, EPSILON_AUDIO, ZETA_AUDIO):
         write_wav_pcm16(folder / "ir-corridor.wav", ir_browser, sr)
 
     # ── Hub Foley (Refined modern architectural shutter & glass resonance) ──
@@ -1052,6 +1297,39 @@ def synth_foley_bank(ir_browser: np.ndarray) -> None:
     )
     save(BETA_AUDIO, "cue-tuner-lock.wav", convolve_ir(tlock, ir_browser, wet_mix=0.3))
 
+    # ── Gamma / Delta / Epsilon / Zeta Era-Authentic Foley ──
+    for folder, f_click, f_salv in (
+        (GAMMA_AUDIO, 1180.0, 523.25),
+        (DELTA_AUDIO, 1480.0, 587.33),
+        (EPSILON_AUDIO, 880.0, 1000.0),
+        (ZETA_AUDIO, 1620.0, 659.25),
+    ):
+        n = int(sr * 0.04)
+        t = np.arange(n) / sr
+        ck = (
+            butter_filter(RNG.standard_normal(n), sr, "band", (900.0, 4600.0), order=2) * np.exp(-t / 0.004) * 0.55
+            + np.sin(2.0 * np.pi * f_click * t) * np.exp(-t / 0.0045) * 0.38
+        )
+        save(folder, "cue-click.wav", ck)
+
+        n = int(sr * 0.52)
+        t = np.arange(n) / sr
+        sv = (
+            np.sin(2.0 * np.pi * f_salv * t) * np.exp(-t / 0.18) * 0.44
+            + np.sin(2.0 * np.pi * (f_salv * 1.25) * t) * np.where(t > 0.06, np.exp(-(t - 0.06) / 0.2), 0.0) * 0.34
+        )
+        save(folder, "cue-salvage.wav", convolve_ir(sv, ir_browser, wet_mix=0.28))
+
+        n = int(sr * 0.68)
+        t = np.arange(n) / sr
+        an = np.sin(2.0 * np.pi * (145.0 * np.exp(-t * 1.1) + 40.43) * t) * np.exp(-t / 0.34) * 0.62
+        save(folder, "cue-anomaly.wav", convolve_ir(an, ir_browser, wet_mix=0.32))
+
+        n = int(sr * 0.2)
+        t = np.arange(n) / sr
+        er = (np.sin(2.0 * np.pi * 165.0 * t) + 0.4 * np.sin(2.0 * np.pi * 240.0 * t)) * np.exp(-t / 0.06) * 0.6
+        save(folder, "cue-error.wav", er)
+
 
 # ───────────────────────── Orchestrator ─────────────────────────
 
@@ -1095,17 +1373,25 @@ def main() -> int:
                 mastered = master_hub_ambient_loop(raw_mp3)
             elif spec.id == "ambience-alpha":
                 mastered = synth_alpha_ambient_loop(ir_wet_44k)
-            else:
+            elif spec.id == "ambience-beta":
                 mastered = synth_beta_ambient_loop(ir_wet_44k)
+            elif spec.id == "ambience-gamma":
+                mastered = synth_gamma_ambient_loop(ir_wet_44k)
+            elif spec.id == "ambience-delta":
+                mastered = synth_delta_ambient_loop(ir_wet_44k)
+            elif spec.id == "ambience-epsilon":
+                mastered = synth_epsilon_ambient_loop(ir_wet_44k)
+            else:
+                mastered = synth_zeta_ambient_loop(ir_wet_44k)
             export_mp3(spec.out_path, mastered, sr=SR_HI, bitrate="144k", limiter_ceiling=0.75)
             print(f"  [MASTERED] {spec.out_path.relative_to(ROOT_DIR)} ({len(mastered)/SR_HI:.2f}s seamless)")
 
-    # 3. Tuner static loop
+    # 3. Tuner static loop (Beta + Epsilon)
     if run_all or "static" in tokens:
         static_loop = build_tuner_static()
-        out = BETA_AUDIO / "tuner-static.mp3"
-        export_mp3(out, static_loop, sr=SR_HI, bitrate="128k", limiter_ceiling=0.75)
-        print(f"  [MASTERED] {out.relative_to(ROOT_DIR)} ({len(static_loop)/SR_HI:.2f}s seamless)")
+        for out in (BETA_AUDIO / "tuner-static.mp3", EPSILON_AUDIO / "tuner-static.mp3"):
+            export_mp3(out, static_loop, sr=SR_HI, bitrate="128k", limiter_ceiling=0.75)
+            print(f"  [MASTERED] {out.relative_to(ROOT_DIR)} ({len(static_loop)/SR_HI:.2f}s seamless)")
 
     # 4. Jumpscares (Python + SciPy + Concrete IR)
     if run_all or "scares" in tokens:

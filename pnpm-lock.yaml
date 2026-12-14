@@ -115,6 +115,166 @@ importers:
         specifier: ^6.3.5
         version: 6.4.6(tsx@4.23.15)
 
+  sites/branch-delta-blog:
+    dependencies:
+      '@refract/audio-fx':
+        specifier: workspace:*
+        version: link:../../packages/audio-fx
+      '@refract/canon':
+        specifier: workspace:*
+        version: link:../../packages/canon
+      '@refract/motion':
+        specifier: workspace:*
+        version: link:../../packages/motion
+      '@refract/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      lucide-react:
+        specifier: ^0.511.0
+        version: 0.511.0(react@19.3.1)
+      react:
+        specifier: ^19.1.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.1.0
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.1.2
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.1.2
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^4.5.0
+        version: 4.7.0(vite@6.4.6(tsx@4.23.15))
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.3.5
+        version: 6.4.6(tsx@4.23.15)
+
+  sites/branch-epsilon-cable:
+    dependencies:
+      '@refract/audio-fx':
+        specifier: workspace:*
+        version: link:../../packages/audio-fx
+      '@refract/canon':
+        specifier: workspace:*
+        version: link:../../packages/canon
+      '@refract/motion':
+        specifier: workspace:*
+        version: link:../../packages/motion
+      '@refract/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      lucide-react:
+        specifier: ^0.511.0
+        version: 0.511.0(react@19.3.1)
+      react:
+        specifier: ^19.1.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.1.0
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.1.2
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.1.2
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^4.5.0
+        version: 4.7.0(vite@6.4.6(tsx@4.23.15))
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.3.5
+        version: 6.4.6(tsx@4.23.15)
+
+  sites/branch-gamma-chronicle:
+    dependencies:
+      '@refract/audio-fx':
+        specifier: workspace:*
+        version: link:../../packages/audio-fx
+      '@refract/canon':
+        specifier: workspace:*
+        version: link:../../packages/canon
+      '@refract/motion':
+        specifier: workspace:*
+        version: link:../../packages/motion
+      '@refract/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      lucide-react:
+        specifier: ^0.511.0
+        version: 0.511.0(react@19.3.1)
+      react:
+        specifier: ^19.1.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.1.0
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.1.2
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.1.2
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^4.5.0
+        version: 4.7.0(vite@6.4.6(tsx@4.23.15))
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.3.5
+        version: 6.4.6(tsx@4.23.15)
+
+  sites/branch-zeta-auction:
+    dependencies:
+      '@refract/audio-fx':
+        specifier: workspace:*
+        version: link:../../packages/audio-fx
+      '@refract/canon':
+        specifier: workspace:*
+        version: link:../../packages/canon
+      '@refract/motion':
+        specifier: workspace:*
+        version: link:../../packages/motion
+      '@refract/protocol':
+        specifier: workspace:*
+        version: link:../../packages/protocol
+      lucide-react:
+        specifier: ^0.511.0
+        version: 0.511.0(react@19.3.1)
+      react:
+        specifier: ^19.1.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.1.0
+        version: 19.3.1(react@19.3.1)
+    devDependencies:
+      '@types/react':
+        specifier: ^19.1.2
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.1.2
+        version: 19.3.0(@types/react@19.3.3)
+      '@vitejs/plugin-react':
+        specifier: ^4.5.0
+        version: 4.7.0(vite@6.4.6(tsx@4.23.15))
+      typescript:
+        specifier: ^5.8.2
+        version: 5.9.3
+      vite:
+        specifier: ^6.3.5
+        version: 6.4.6(tsx@4.23.15)
+
   sites/hub-archive:
     dependencies:
       '@refract/audio-fx':

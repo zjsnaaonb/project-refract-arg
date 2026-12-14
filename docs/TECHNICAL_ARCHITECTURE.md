@@ -185,9 +185,11 @@ RF - <SHORT_CODE> - <4-CHAR-SALT> - <4-CHAR-SIG>
 | `hub` | `sites/hub-archive` | `@refract/hub-archive` | `5170` (`strictPort`) | `live` | `refract.world_state.v1` | `VITE_URL_HUB` |
 | `alpha` | `sites/branch-alpha-bbs` | `@refract/branch-alpha` | `5171` (`strictPort`) | `live` | `refract.alpha.state.v1` | `VITE_URL_ALPHA` |
 | `beta` | `sites/branch-beta-station` | `@refract/branch-beta` | `5172` (`strictPort`) | `live` | `refract.beta.state.v1` | `VITE_URL_BETA` |
-| `gamma` | `sites/branch-gamma-*` | `@refract/branch-gamma` | `5173` | 筹备中 | `refract.gamma.state.v1` | `VITE_URL_GAMMA` |
-| `delta` | `sites/branch-delta-*` | `@refract/branch-delta` | `5174` | 筹备中 | `refract.delta.state.v1` | `VITE_URL_DELTA` |
-| `epsilon`..`N` | 按需扩展 | `@refract/branch-*` | `5175+` | 规划中 | `refract.<id>.state.v1` | `VITE_URL_<ID>` |
+| `gamma` | `sites/branch-gamma-chronicle` | `@refract/branch-gamma` | `5173` (`strictPort`) | `live` | `refract.gamma.state.v1` | `VITE_URL_GAMMA` |
+| `delta` | `sites/branch-delta-blog` | `@refract/branch-delta` | `5174` (`strictPort`) | `live` | `refract.delta.state.v1` | `VITE_URL_DELTA` |
+| `epsilon` | `sites/branch-epsilon-cable` | `@refract/branch-epsilon` | `5175` (`strictPort`) | `live` | `refract.epsilon.state.v1` | `VITE_URL_EPSILON` |
+| `zeta` | `sites/branch-zeta-auction` | `@refract/branch-zeta` | `5176` (`strictPort`) | `live` | `refract.zeta.state.v1` | `VITE_URL_ZETA` |
+| `eta`..`N` | 按需扩展 | `@refract/branch-*` | `5177+` | 规划中 | `refract.<id>.state.v1` | `VITE_URL_<ID>` |
 
 ### 关键环境变量与静态部署策略
 

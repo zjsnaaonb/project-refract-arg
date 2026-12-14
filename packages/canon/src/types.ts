@@ -7,7 +7,13 @@ export type SubBranchId = Exclude<CoreBranchId, 'hub'>;
 
 export type HorrorTier = 1 | 2 | 3;
 
-export type ResonanceSlotId = 'SLOT-ALPHA' | 'SLOT-BETA' | 'SLOT-GAMMA' | 'SLOT-DELTA';
+export type ResonanceSlotId =
+  | 'SLOT-ALPHA'
+  | 'SLOT-BETA'
+  | 'SLOT-GAMMA'
+  | 'SLOT-DELTA'
+  | 'SLOT-EPSILON'
+  | 'SLOT-ZETA';
 
 export type EndingId = 'convergence' | 'severed' | 'lighthouse';
 
@@ -77,8 +83,8 @@ export interface HardAnchor {
 
 export interface ResonanceSlotSpec {
   slotId: ResonanceSlotId;
-  branchId: SubBranchId;
-  shortCode: 'A1' | 'B2' | 'G3' | 'D4';
+  branchId: BranchId;
+  shortCode: 'A1' | 'B2' | 'G3' | 'D4' | 'E5' | 'Z6';
   eventId: string;
   title: string;
   diegeticSource: string;
